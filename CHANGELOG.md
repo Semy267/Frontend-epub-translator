@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.0.0] - 2026-09-03
+
+- (feat) - AI EPUB Translator Dashboard, Project Workspace, Chapter Previews, Glossary, and Real-time Socket.IO Integration
+
 # [0.1.1] - 2026-01-12
 
 - (Fix) - remove todoService

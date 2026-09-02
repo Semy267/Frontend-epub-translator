@@ -1,0 +1,163 @@
+"use client";
+
+import { useState } from "react";
+import { Play, Download, RefreshCw, XCircle, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { jobService } from "@/services/jobService";
+import { projectService } from "@/services/projectService";
+import { toast } from "sonner";
+
+interface JobControlsProps {
+  project: IProject;
+  activeJob: ITranslationJob | null;
+  onJobUpdate: () => void;
+}
+
+export function JobControls({
+  project,
+  activeJob,
+  onJobUpdate,
+}: JobControlsProps) {
+  const [loading, setLoading] = useState(false);
+
+  const handleStart = async () => {
+    setLoading(true);
+    try {
+      await jobService.startTranslation(project.id);
+      toast.success("Translation job enqueued!");
+      onJobUpdate();
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      if (
+        detail &&
+        typeof detail === "object" &&
+        detail.error === "PROJECT_ALREADY_TRANSLATING"
+      ) {
+        toast.error(
+          "Project already has an active translation job in progress.",
+        );
+      } else {
+        toast.error(
+          typeof detail === "string"
+            ? detail
+            : "Failed to start translation job",
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!activeJob) return;
+    setLoading(true);
+    try {
+      await jobService.cancelJob(activeJob.id);
+      toast.info("Cancellation requested. Stopping safely...");
+      onJobUpdate();
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      const msg =
+        typeof detail === "string"
+          ? detail
+          : detail?.message || detail?.error || "Failed to cancel job";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRetry = async () => {
+    if (!activeJob) return;
+    setLoading(true);
+    try {
+      await jobService.retryJob(activeJob.id);
+      toast.success("Retrying translation job...");
+      onJobUpdate();
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      const msg =
+        typeof detail === "string"
+          ? detail
+          : detail?.message || detail?.error || "Failed to retry job";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownload = () => {
+    const url = projectService.getDownloadUrl(project.id);
+    window.open(url, "_blank");
+  };
+
+  if (project.status === "DRAFT") {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {project.status === "READY" && (
+        <Button onClick={handleStart} disabled={loading} className="gap-2">
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Play className="h-4 w-4 fill-current" />
+          )}
+          Start Translation
+        </Button>
+      )}
+
+      {(project.status === "QUEUED" || project.status === "TRANSLATING") && (
+        <Button
+          onClick={handleCancel}
+          disabled={loading || activeJob?.status === "CANCEL_REQUESTED"}
+          variant="destructive"
+          className="gap-2"
+        >
+          {loading || activeJob?.status === "CANCEL_REQUESTED" ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <XCircle className="h-4 w-4" />
+          )}
+          {activeJob?.status === "CANCEL_REQUESTED"
+            ? "Cancelling..."
+            : "Cancel Job"}
+        </Button>
+      )}
+
+      {project.status === "FAILED" && (
+        <Button onClick={handleRetry} disabled={loading} className="gap-2">
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <RefreshCw className="h-4 w-4" />
+          )}
+          Retry Translation
+        </Button>
+      )}
+
+      {project.status === "COMPLETED" && (
+        <>
+          <Button
+            onClick={handleDownload}
+            variant="default"
+            className="gap-2 bg-emerald-600 hover:bg-emerald-700"
+          >
+            <Download className="h-4 w-4" />
+            Download Translated EPUB
+          </Button>
+          <Button
+            onClick={handleStart}
+            disabled={loading}
+            variant="outline"
+            className="gap-2"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Translate Again
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}

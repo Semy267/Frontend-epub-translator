@@ -16,6 +16,11 @@ export class Http {
     return response?.data;
   }
 
+  static async patch<T>(url: string, data: unknown) {
+    const response = await Base.patch<T>(url, data);
+    return response?.data;
+  }
+
   static async delete<T>(url: string) {
     const response = await Base.delete<T>(url);
     return response?.data;
