@@ -12,11 +12,12 @@ export const useGetProjects = (params?: {
   return { projects: data || [], isLoading, refetch, error };
 };
 
-export const useGetProject = (id: string) => {
+export const useGetProject = (id: string, options?: Record<string, any>) => {
   const { data, isLoading, refetch, error } = useQuery<IProject>({
     queryKey: ["project", id],
     queryFn: () => Apis.projects.get(id),
     enabled: !!id,
+    ...options,
   });
   return { project: data || null, isLoading, refetch, error };
 };

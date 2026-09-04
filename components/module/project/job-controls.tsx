@@ -102,9 +102,14 @@ export function JobControls({
     return null;
   }
 
+  const isCompleted =
+    project.status === "COMPLETED" ||
+    (activeJob?.status === "COMPLETED" &&
+      (!!project.output_file_path || (activeJob?.progress ?? 0) >= 1));
+
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {project.status === "READY" && (
+      {project.status === "READY" && !isCompleted && (
         <Button onClick={handleStart} disabled={loading} className="gap-2">
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -115,25 +120,26 @@ export function JobControls({
         </Button>
       )}
 
-      {(project.status === "QUEUED" || project.status === "TRANSLATING") && (
-        <Button
-          onClick={handleCancel}
-          disabled={loading || activeJob?.status === "CANCEL_REQUESTED"}
-          variant="destructive"
-          className="gap-2"
-        >
-          {loading || activeJob?.status === "CANCEL_REQUESTED" ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <XCircle className="h-4 w-4" />
-          )}
-          {activeJob?.status === "CANCEL_REQUESTED"
-            ? "Cancelling..."
-            : "Cancel Job"}
-        </Button>
-      )}
+      {(project.status === "QUEUED" || project.status === "TRANSLATING") &&
+        !isCompleted && (
+          <Button
+            onClick={handleCancel}
+            disabled={loading || activeJob?.status === "CANCEL_REQUESTED"}
+            variant="destructive"
+            className="gap-2"
+          >
+            {loading || activeJob?.status === "CANCEL_REQUESTED" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <XCircle className="h-4 w-4" />
+            )}
+            {activeJob?.status === "CANCEL_REQUESTED"
+              ? "Cancelling..."
+              : "Cancel Job"}
+          </Button>
+        )}
 
-      {project.status === "FAILED" && (
+      {project.status === "FAILED" && !isCompleted && (
         <Button onClick={handleRetry} disabled={loading} className="gap-2">
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -144,12 +150,12 @@ export function JobControls({
         </Button>
       )}
 
-      {project.status === "COMPLETED" && (
+      {isCompleted && (
         <>
           <Button
             onClick={handleDownload}
             variant="default"
-            className="gap-2 bg-emerald-600 hover:bg-emerald-700"
+            className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all animate-in fade-in zoom-in-95 duration-200"
           >
             <Download className="h-4 w-4" />
             Download EPUB

@@ -67,17 +67,17 @@ export function ErrorBanner({ job, projectId, onJobUpdate }: ErrorBannerProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-5 space-y-4 shadow-sm backdrop-blur-sm">
+    <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 space-y-4 shadow-sm backdrop-blur-xs">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 shrink-0 border border-rose-500/20">
+          <div className="p-2.5 rounded-xl bg-destructive/15 text-destructive shrink-0 border border-destructive/20">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-sm font-semibold text-rose-300 flex items-center gap-2">
+            <h4 className="text-sm font-semibold text-destructive flex items-center gap-2">
               {formattedTitle}
             </h4>
-            <p className="text-xs text-rose-200/80 leading-relaxed max-w-2xl">
+            <p className="text-xs text-foreground/80 leading-relaxed max-w-2xl">
               {userFriendlyMessage}
             </p>
           </div>
@@ -87,7 +87,8 @@ export function ErrorBanner({ job, projectId, onJobUpdate }: ErrorBannerProps) {
           onClick={handleRetry}
           disabled={retrying}
           size="sm"
-          className="bg-rose-600 hover:bg-rose-700 text-white gap-2 shrink-0 self-start text-xs shadow-md"
+          variant="destructive"
+          className="gap-2 shrink-0 self-start text-xs shadow-sm"
         >
           {retrying ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -98,10 +99,10 @@ export function ErrorBanner({ job, projectId, onJobUpdate }: ErrorBannerProps) {
         </Button>
       </div>
 
-      <div className="pt-2 border-t border-rose-500/15">
+      <div className="pt-2 border-t border-destructive/20">
         <button
           onClick={() => setShowDetails(!showDetails)}
-          className="inline-flex items-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-xs text-destructive hover:underline transition-colors font-medium"
         >
           {showDetails ? (
             <>

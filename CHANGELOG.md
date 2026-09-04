@@ -2,6 +2,14 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.3.0] - 2026-09-04
+
+- (feat) - Sleek Glassmorphism Landing Page at root `/` with interactive bilingual reader showcase, core features grid, and glass stat cards.
+- (feat) - Upgraded Projects Page `/projects` with live stats summary bar, search filter, and status tabs.
+- (feat) - Upgraded ProjectCard with frosted glass containers, pulsing status badges, and direct EPUB download.
+- (fix) - Real-time reactive download button availability: eliminates manual page refresh upon job completion via active polling and status transition effects.
+- (fix) - Semantic theme colors audit: replaced hardcoded dark/zinc colors in glossary import dialog, error banners, and controls for 100% dark/light mode consistency.
+
 # [1.2.0] - 2026-09-04
 
 - (feat) - Core Selective Chapter Re-translation: Non-destructive chapter re-runs with automated revision archiving, TranslationRun tracking, TM bypass controls, custom prompt instructions, and Chapter Run History audit dialog.
