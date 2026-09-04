@@ -1,40 +1,70 @@
 "use client";
 import { useTheme } from "next-themes";
 import { FiMoon, FiSun } from "react-icons/fi";
+import { flushSync } from "react-dom";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
 
-  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const toggleTheme = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    const currentTheme = resolvedTheme || theme;
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
     const root = document.documentElement;
-    const x = e.clientX;
-    const y = e.clientY;
-
-    root.style.setProperty("--vt-x", `${x}px`);
-    root.style.setProperty("--vt-y", `${y}px`);
-    root.setAttribute("data-theme-transition", "true");
 
     if (!document.startViewTransition) {
-      setTheme(theme === "dark" ? "light" : "dark");
-      root.removeAttribute("data-theme-transition");
+      setTheme(nextTheme);
       return;
     }
 
-    document
-      .startViewTransition(() => {
-        setTheme(theme === "dark" ? "light" : "dark");
-      })
-      .finished.finally(() => {
-        root.removeAttribute("data-theme-transition");
+    const x = e.clientX;
+    const y = e.clientY;
+
+    // Hitung jarak terjauh ke sudut layar agar lingkaran menutupi seluruh layar
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    root.style.setProperty("--vt-x", `${x}px`);
+    root.style.setProperty("--vt-y", `${y}px`);
+    root.style.setProperty("--vt-radius", `${endRadius}px`);
+    root.setAttribute("data-theme-transition", "true");
+
+    const transition = document.startViewTransition(() => {
+      // 1. Update class DOM secara sinkron agar browser mengambil snapshot tema BARU sebelum animasi berjalan
+      if (nextTheme === "dark") {
+        root.classList.add("dark");
+        root.classList.remove("light");
+      } else {
+        root.classList.remove("dark");
+        root.classList.add("light");
+      }
+
+      // 2. Sinkronkan state React
+      flushSync(() => {
+        setTheme(nextTheme);
       });
+    });
+
+    try {
+      await transition.finished;
+    } finally {
+      root.removeAttribute("data-theme-transition");
+    }
   };
 
+  const isDark = (resolvedTheme || theme) === "dark";
+
   return (
-    <button onClick={toggleTheme}>
-      {theme === "dark" ? (
-        <FiSun size={20} color="#A35C00" />
+    <button
+      onClick={toggleTheme}
+      aria-label="Toggle Theme"
+      className="p-2 rounded-lg hover:bg-secondary/60 transition-colors cursor-pointer"
+    >
+      {isDark ? (
+        <FiSun size={20} className="text-amber-500" />
       ) : (
-        <FiMoon size={20} color="#1F69FF" />
+        <FiMoon size={20} className="text-blue-500" />
       )}
     </button>
   );

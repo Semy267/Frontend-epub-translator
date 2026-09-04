@@ -197,28 +197,25 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 600ms;
-  animation-timing-function: ease-in-out;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-/* AKTIF hanya saat theme toggle */
-html[data-theme-transition="true"]::view-transition-new(root) {
-  clip-path: circle(0% at var(--vt-x) var(--vt-y));
-  animation: reveal 1000ms ease-in-out;
-}
-
+/* Layering saat theme transition aktif */
 html[data-theme-transition="true"]::view-transition-old(root) {
-  animation: hide 1000ms ease-in-out;
+  z-index: 1;
+}
+
+html[data-theme-transition="true"]::view-transition-new(root) {
+  z-index: 9999;
+  animation: reveal 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 @keyframes reveal {
-  to {
-    clip-path: circle(150% at var(--vt-x) var(--vt-y));
+  from {
+    clip-path: circle(0px at var(--vt-x) var(--vt-y));
   }
-}
-
-@keyframes hide {
   to {
-    clip-path: circle(0% at var(--vt-x) var(--vt-y));
+    clip-path: circle(var(--vt-radius, 150%) at var(--vt-x) var(--vt-y));
   }
 }
