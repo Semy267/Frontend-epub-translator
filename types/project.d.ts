@@ -43,6 +43,12 @@ declare interface IChapter {
   order: number;
   title?: string | null;
   source_identifier: string;
+  status: "PENDING" | "TRANSLATING" | "COMPLETED" | "FAILED" | "REFUSED";
+  input_tokens?: number;
+  cached_input_tokens?: number;
+  output_tokens?: number;
+  started_at?: string | null;
+  completed_at?: string | null;
   created_at: string;
 }
 
@@ -150,4 +156,38 @@ declare interface IProjectAnalytics {
   cached_input_tokens: number;
   output_tokens: number;
   estimated_cost_usd: number | null;
+}
+
+declare interface ITranslationRun {
+  id: string;
+  project_id: string;
+  job_id?: string | null;
+  type: "INITIAL" | "RESUME" | "RETRY" | "RETRANSLATE";
+  status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+  model?: string | null;
+  provider?: string | null;
+  ignore_tm: boolean;
+  use_glossary: boolean;
+  use_previous_as_input: boolean;
+  custom_instructions?: string | null;
+  selected_chapter_ids?: string[] | null;
+  input_tokens: number;
+  output_tokens: number;
+  cached_tokens: number;
+  created_at: string;
+  completed_at?: string | null;
+}
+
+declare interface IRetranslateChaptersPayload {
+  chapter_ids: string[];
+  ignore_tm?: boolean;
+  use_glossary?: boolean;
+  use_previous_as_input?: boolean;
+  custom_instructions?: string;
+}
+
+declare interface IRetryFailedChaptersPayload {
+  chapter_ids?: string[];
+  ignore_tm?: boolean;
+  use_glossary?: boolean;
 }

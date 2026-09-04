@@ -23,6 +23,7 @@ import { JobControls } from "@/components/module/project/job-controls";
 import { ErrorBanner } from "@/components/module/project/error-banner";
 import { TokenAnalytics } from "@/components/module/project/token-analytics";
 import { TMDialog } from "@/components/module/project/tm-dialog";
+import { ChapterList } from "@/components/module/project/chapter-list";
 import {
   SocketProvider,
   useSocket,
@@ -210,43 +211,17 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
 
           <TokenAnalytics projectId={project.id} />
 
-          <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
-            <h3 className="font-semibold text-foreground text-lg">
-              Book Chapters
-            </h3>
-            {!chapters || chapters.length === 0 ? (
-              <p className="text-xs text-muted-foreground py-4">
-                No chapters extracted yet.
-              </p>
-            ) : (
-              <div className="divide-y divide-border/50 border border-border rounded-xl overflow-hidden">
-                {chapters.map((ch) => (
-                  <div
-                    key={ch.id}
-                    className="p-3.5 flex items-center justify-between hover:bg-secondary/20 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs font-mono text-muted-foreground w-6">
-                        #{ch.order + 1}
-                      </span>
-                      <span className="font-medium text-sm text-foreground">
-                        {ch.title || `Chapter ${ch.order + 1}`}
-                      </span>
-                    </div>
-                    <Link href={`/projects/${project.id}/chapters/${ch.id}`}>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="gap-1.5 text-xs"
-                      >
-                        <Eye className="h-3.5 w-3.5" /> Preview
-                      </Button>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <ChapterList
+            projectId={project.id}
+            chapters={chapters || []}
+            onRefresh={() => {
+              refetchJobs();
+              refetchProject();
+              queryClient.invalidateQueries({
+                queryKey: ["chapters", project.id],
+              });
+            }}
+          />
         </>
       )}
     </div>

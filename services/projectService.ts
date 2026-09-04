@@ -90,6 +90,66 @@ export const useUploadEpub = () => {
   });
 };
 
+export const useGetProjectRuns = (projectId: string) => {
+  const { data, isLoading, refetch, error } = useQuery<ITranslationRun[]>({
+    queryKey: ["runs", projectId],
+    queryFn: () => Apis.projects.listRuns(projectId),
+    enabled: !!projectId,
+  });
+  return { runs: data || [], isLoading, refetch, error };
+};
+
+export const useRetranslateChapters = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      projectId,
+      payload,
+    }: {
+      projectId: string;
+      payload: IRetranslateChaptersPayload;
+    }) => Apis.projects.retranslateChapters(projectId, payload),
+    onSuccess: (_, { projectId }) => {
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    },
+  });
+};
+
+export const useRetryFailedChapters = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      projectId,
+      payload,
+    }: {
+      projectId: string;
+      payload?: IRetryFailedChaptersPayload;
+    }) => Apis.projects.retryFailedChapters(projectId, payload),
+    onSuccess: (_, { projectId }) => {
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    },
+  });
+};
+
+export const useResumeTranslation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (projectId: string) => Apis.projects.resume(projectId),
+    onSuccess: (_, projectId) => {
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    },
+  });
+};
+
 export const projectService = {
   createProject: (data: Parameters<typeof Apis.projects.create>[0]) =>
     Apis.projects.create(data),
@@ -104,5 +164,15 @@ export const projectService = {
   previewChapter: (projectId: string, chapterId: string) =>
     Apis.projects.previewChapter(projectId, chapterId),
   recompile: (id: string) => Apis.projects.recompile(id),
+  retranslateChapters: (
+    projectId: string,
+    payload: IRetranslateChaptersPayload,
+  ) => Apis.projects.retranslateChapters(projectId, payload),
+  retryFailedChapters: (
+    projectId: string,
+    payload?: IRetryFailedChaptersPayload,
+  ) => Apis.projects.retryFailedChapters(projectId, payload),
+  resume: (projectId: string) => Apis.projects.resume(projectId),
+  listRuns: (projectId: string) => Apis.projects.listRuns(projectId),
   getDownloadUrl: (id: string) => Apis.projects.getDownloadUrl(id),
 };

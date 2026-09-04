@@ -2,6 +2,11 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.2.0] - 2026-09-04
+
+- (feat) - Core Selective Chapter Re-translation: Non-destructive chapter re-runs with automated revision archiving, TranslationRun tracking, TM bypass controls, custom prompt instructions, and Chapter Run History audit dialog.
+- (feat) - Multi-select chapter list UI with batch actions (Translate Selected, Re-translate Selected, Retry Failed), status filtering, and token usage metrics.
+
 # [1.1.0] - 2026-09-04
 
 - (feat) - Phase 6: Global theme consistency for dark & light modes, Bilingual Chunk Post-Editor with revision audit trail, deterministic EPUB recompile, AI terminology & character extraction dialog, CAT TBX/TMX interoperability, and semantic vector memory search.

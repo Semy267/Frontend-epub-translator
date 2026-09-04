@@ -45,6 +45,30 @@ export const Apis = {
     recompile: (id: string) =>
       Http.post<IProject>(`/api/projects/${id}/recompile`, {}),
 
+    retranslateChapters: (
+      projectId: string,
+      payload: IRetranslateChaptersPayload,
+    ) =>
+      Http.post<ITranslationRun>(
+        `/api/projects/${projectId}/chapters/retranslate`,
+        payload,
+      ),
+
+    retryFailedChapters: (
+      projectId: string,
+      payload?: IRetryFailedChaptersPayload,
+    ) =>
+      Http.post<ITranslationRun>(
+        `/api/projects/${projectId}/chapters/retry-failed`,
+        payload || {},
+      ),
+
+    resume: (projectId: string) =>
+      Http.post<ITranslationRun>(`/api/projects/${projectId}/resume`, {}),
+
+    listRuns: (projectId: string) =>
+      Http.get<ITranslationRun[]>(`/api/projects/${projectId}/runs`),
+
     getDownloadUrl: (id: string) =>
       `${configs.API_BASE}/api/projects/${id}/download`,
   },
