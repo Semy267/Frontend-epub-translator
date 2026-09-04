@@ -19,6 +19,15 @@ declare interface IProject {
   source_file_path?: string | null;
   output_file_path?: string | null;
   cache_dir_path?: string | null;
+  llm_provider?: string;
+  llm_model?: string | null;
+  custom_api_base?: string | null;
+  has_custom_api_key?: boolean;
+  masked_api_key?: string | null;
+  telegram_notifications_enabled?: boolean;
+  telegram_chat_id?: string | null;
+  telegram_bot_token?: string | null;
+  global_tm_enabled?: boolean;
   epub_metadata?: {
     title?: string;
     author?: string;
@@ -43,6 +52,57 @@ declare interface IChapterPreview {
   original_html?: string | null;
   translated_html?: string | null;
   translation_available: boolean;
+}
+
+declare interface IChunkDetail {
+  id: string;
+  project_id: string;
+  chapter_id: string;
+  chunk_index: number;
+  source_text: string;
+  translated_text: string | null;
+  active_text: string | null;
+  status: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "FAILED" | "REFUSED";
+  quality_status: "PASSED" | "FLAGGED" | "REFUSED" | "BYPASSED";
+  quality_issues?: string[] | null;
+  has_revisions: boolean;
+  latest_revision_number: number;
+  created_at: string;
+  updated_at: string;
+}
+
+declare interface IChunkRevision {
+  id: string;
+  chunk_id: string;
+  revision_number: number;
+  previous_text: string;
+  revised_text: string;
+  editor_type: "AI" | "USER" | "SYSTEM";
+  comment?: string | null;
+  created_at: string;
+}
+
+declare interface ICandidateTerm {
+  id: string;
+  project_id: string;
+  extraction_run_id: string;
+  term_type: "TERM" | "CHARACTER";
+  source_term: string;
+  suggested_translation: string;
+  confidence: number;
+  occurrences: number;
+  notes?: string | null;
+  status: "PENDING" | "ACCEPTED" | "REJECTED" | "EDITED";
+  created_at: string;
+}
+
+declare interface ISemanticTMResult {
+  source_text: string;
+  translated_text: string;
+  source_language: string;
+  target_language: string;
+  similarity: number;
+  use_count: number;
 }
 
 declare interface ITranslationJob {
@@ -71,8 +131,8 @@ declare interface ITranslationJob {
 declare interface IGlossaryEntry {
   id: string;
   project_id: string;
-  source_term: str;
-  target_term: str;
+  source_term: string;
+  target_term: string;
   description?: string | null;
   enabled: boolean;
   created_at: string;

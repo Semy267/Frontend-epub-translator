@@ -92,7 +92,7 @@ export const glossaryService = {
   updateEntry: (entryId: string, data: Partial<IGlossaryEntry>) =>
     Apis.glossary.update(entryId, data),
   deleteEntry: (entryId: string) => Apis.glossary.delete(entryId),
-  getExportUrl: (projectId: string, format: "csv" | "json" = "csv") =>
+  getExportUrl: (projectId: string, format: "csv" | "json" | "tbx" = "csv") =>
     Apis.glossary.getExportUrl(projectId, format),
   importGlossary: (projectId: string, file: File) =>
     Apis.glossary.import(projectId, file),

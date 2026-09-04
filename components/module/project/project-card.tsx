@@ -37,13 +37,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
         );
       case "READY":
         return (
-          <span className="inline-flex items-center rounded-full bg-slate-500/10 px-2.5 py-0.5 text-xs font-medium text-slate-400 border border-slate-500/20">
+          <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground border border-border">
             Ready to Translate
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center rounded-full bg-slate-500/10 px-2.5 py-0.5 text-xs font-medium text-slate-400 border border-slate-500/20">
+          <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground border border-border">
             Draft (Needs Upload)
           </span>
         );

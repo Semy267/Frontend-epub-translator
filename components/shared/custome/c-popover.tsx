@@ -16,7 +16,7 @@ import { IoMdInformationCircle } from "react-icons/io";
 export default function CPopover({
   title,
   description,
-  color = "var(--foreground-secondary)",
+  color = "var(--muted-foreground)",
 }: {
   title?: string;
   description: string;

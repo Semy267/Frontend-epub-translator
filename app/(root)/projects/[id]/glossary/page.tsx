@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { glossaryService, useGetGlossary } from "@/services/glossaryService";
 import { GlossaryTable } from "@/components/module/glossary/glossary-table";
 import { GlossaryImportDialog } from "@/components/module/glossary/glossary-import-dialog";
+import { AIExtractDialog } from "@/components/module/glossary/ai-extract-dialog";
 
 export default function GlossaryPage({
   params,
@@ -41,7 +42,11 @@ export default function GlossaryPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <AIExtractDialog
+              projectId={resolvedParams.id}
+              onGlossaryUpdated={refetch}
+            />
             <GlossaryImportDialog
               projectId={resolvedParams.id}
               onSuccess={refetch}
@@ -50,12 +55,16 @@ export default function GlossaryPage({
               href={glossaryService.getExportUrl(resolvedParams.id, "csv")}
               download
             >
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5 text-xs border-zinc-700 bg-zinc-900 text-zinc-200"
-              >
-                <Download className="h-3.5 w-3.5" /> Ekspor (CSV)
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <Download className="h-3.5 w-3.5" /> Export CSV
+              </Button>
+            </a>
+            <a
+              href={glossaryService.getExportUrl(resolvedParams.id, "tbx")}
+              download
+            >
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <Download className="h-3.5 w-3.5" /> Export TBX
               </Button>
             </a>
           </div>

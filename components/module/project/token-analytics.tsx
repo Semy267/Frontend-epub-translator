@@ -20,7 +20,7 @@ export function TokenAnalytics({ projectId }: TokenAnalyticsProps) {
 
   if (isLoading && !analytics) {
     return (
-      <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950/40 animate-pulse text-xs text-zinc-400">
+      <div className="p-6 rounded-2xl border border-border bg-card animate-pulse text-xs text-muted-foreground">
         Loading analytics...
       </div>
     );
@@ -29,11 +29,11 @@ export function TokenAnalytics({ projectId }: TokenAnalyticsProps) {
   if (!analytics) return null;
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 space-y-4 backdrop-blur-sm shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-emerald-400" />
-          <h3 className="text-sm font-semibold text-zinc-200">
+          <Activity className="h-4 w-4 text-emerald-500" />
+          <h3 className="text-sm font-semibold text-foreground">
             Token & Performance Analytics
           </h3>
         </div>
@@ -41,59 +41,59 @@ export function TokenAnalytics({ projectId }: TokenAnalyticsProps) {
           variant="ghost"
           size="sm"
           onClick={() => refetch()}
-          className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-200"
+          className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </Button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-xl border border-zinc-800 bg-black/40 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <Cpu className="h-3.5 w-3.5 text-sky-400" /> Total Input Tokens
+        <div className="p-3.5 rounded-xl border border-border bg-secondary/40 space-y-1">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Cpu className="h-3.5 w-3.5 text-sky-500" /> Total Input Tokens
           </div>
-          <p className="text-lg font-bold text-zinc-100 font-mono">
+          <p className="text-lg font-bold text-foreground font-mono">
             {analytics.input_tokens.toLocaleString()}
           </p>
           {analytics.cached_input_tokens > 0 && (
-            <p className="text-[10px] text-sky-400/80">
+            <p className="text-[10px] text-sky-600 dark:text-sky-400">
               Cached: {analytics.cached_input_tokens.toLocaleString()}
             </p>
           )}
         </div>
 
-        <div className="p-3.5 rounded-xl border border-zinc-800 bg-black/40 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <Zap className="h-3.5 w-3.5 text-amber-400" /> Total Output Tokens
+        <div className="p-3.5 rounded-xl border border-border bg-secondary/40 space-y-1">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Zap className="h-3.5 w-3.5 text-amber-500" /> Total Output Tokens
           </div>
-          <p className="text-lg font-bold text-zinc-100 font-mono">
+          <p className="text-lg font-bold text-foreground font-mono">
             {analytics.output_tokens.toLocaleString()}
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl border border-zinc-800 bg-black/40 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <Database className="h-3.5 w-3.5 text-purple-400" /> TM Hit Rate
+        <div className="p-3.5 rounded-xl border border-border bg-secondary/40 space-y-1">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Database className="h-3.5 w-3.5 text-purple-500" /> TM Hit Rate
           </div>
-          <p className="text-lg font-bold text-purple-300 font-mono">
+          <p className="text-lg font-bold text-purple-600 dark:text-purple-400 font-mono">
             {(analytics.tm_hit_rate * 100).toFixed(1)}%
           </p>
-          <p className="text-[10px] text-zinc-400">
+          <p className="text-[10px] text-muted-foreground">
             {analytics.tm_hits} TM hits / {analytics.llm_calls} LLM calls
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl border border-zinc-800 bg-black/40 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <DollarSign className="h-3.5 w-3.5 text-emerald-400" /> Estimated
+        <div className="p-3.5 rounded-xl border border-border bg-secondary/40 space-y-1">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <DollarSign className="h-3.5 w-3.5 text-emerald-500" /> Estimated
             Cost
           </div>
-          <p className="text-lg font-bold text-emerald-300 font-mono">
+          <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono">
             {analytics.estimated_cost_usd !== null
               ? `$${analytics.estimated_cost_usd.toFixed(4)}`
               : "—"}
           </p>
-          <p className="text-[10px] text-zinc-500">
+          <p className="text-[10px] text-muted-foreground">
             {analytics.estimated_cost_usd !== null
               ? "Based on provider rate"
               : "Pricing config n/a"}

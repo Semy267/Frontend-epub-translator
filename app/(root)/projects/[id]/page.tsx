@@ -22,6 +22,7 @@ import { ProgressBar } from "@/components/module/project/progress-bar";
 import { JobControls } from "@/components/module/project/job-controls";
 import { ErrorBanner } from "@/components/module/project/error-banner";
 import { TokenAnalytics } from "@/components/module/project/token-analytics";
+import { TMDialog } from "@/components/module/project/tm-dialog";
 import {
   SocketProvider,
   useSocket,
@@ -124,7 +125,8 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <TMDialog projectId={project.id} />
             <Link href={`/projects/${project.id}/glossary`}>
               <Button size="sm" variant="outline" className="gap-1.5 text-xs">
                 <List className="h-3.5 w-3.5" /> Glossary

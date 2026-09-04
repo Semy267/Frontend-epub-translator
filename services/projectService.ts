@@ -103,5 +103,6 @@ export const projectService = {
   listChapters: (id: string) => Apis.projects.listChapters(id),
   previewChapter: (projectId: string, chapterId: string) =>
     Apis.projects.previewChapter(projectId, chapterId),
+  recompile: (id: string) => Apis.projects.recompile(id),
   getDownloadUrl: (id: string) => Apis.projects.getDownloadUrl(id),
 };

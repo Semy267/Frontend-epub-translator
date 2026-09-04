@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Play, Download, RefreshCw, XCircle, Loader2 } from "lucide-react";
+import {
+  Play,
+  Download,
+  RefreshCw,
+  XCircle,
+  Loader2,
+  Hammer,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { jobService } from "@/services/jobService";
 import { projectService } from "@/services/projectService";
@@ -145,12 +152,39 @@ export function JobControls({
             className="gap-2 bg-emerald-600 hover:bg-emerald-700"
           >
             <Download className="h-4 w-4" />
-            Download Translated EPUB
+            Download EPUB
+          </Button>
+          <Button
+            onClick={async () => {
+              setLoading(true);
+              try {
+                toast.info("Recompiling EPUB with latest revisions...");
+                await projectService.recompile(project.id);
+                toast.success("EPUB recompiled successfully!");
+                onJobUpdate();
+              } catch (err: any) {
+                toast.error(
+                  err?.response?.data?.detail || "Recompilation failed",
+                );
+              } finally {
+                setLoading(false);
+              }
+            }}
+            disabled={loading}
+            variant="outline"
+            className="gap-2"
+          >
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Hammer className="h-4 w-4" />
+            )}
+            Recompile EPUB
           </Button>
           <Button
             onClick={handleStart}
             disabled={loading}
-            variant="outline"
+            variant="ghost"
             className="gap-2"
           >
             <RefreshCw className="h-4 w-4" />

@@ -5,17 +5,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm ring-offset-white transition-colors focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-neutral-50 hover:bg-primary/90",
-        destructive: "bg-red-500 text-neutral-50 hover:bg-red-500/90",
-        outline: "border bg-transparent text-neutral-900",
-        outline_primary: "border border-primary bg-transparent text-primary",
-        secondary: "bg-secondary text-neutral-50 hover:bg-secondary/80",
-        ghost: "",
-        link: "text-neutral-900 underline-offset-4 hover:underline dark:text-neutral-50",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive: "bg-rose-600 text-white hover:bg-rose-700",
+        outline:
+          "border border-border bg-transparent text-foreground hover:bg-secondary",
+        outline_primary:
+          "border border-primary bg-transparent text-primary hover:bg-primary/10",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "text-foreground hover:bg-secondary hover:text-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

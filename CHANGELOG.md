@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.1.0] - 2026-09-04
+
+- (feat) - Phase 6: Global theme consistency for dark & light modes, Bilingual Chunk Post-Editor with revision audit trail, deterministic EPUB recompile, AI terminology & character extraction dialog, CAT TBX/TMX interoperability, and semantic vector memory search.
+
 # [1.0.0] - 2026-09-03
 
 - (feat) - AI EPUB Translator Dashboard, Project Workspace, Chapter Previews, Glossary, and Real-time Socket.IO Integration

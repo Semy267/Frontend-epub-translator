@@ -42,8 +42,107 @@ export const Apis = {
         `/api/projects/${projectId}/chapters/${chapterId}/preview`,
       ),
 
+    recompile: (id: string) =>
+      Http.post<IProject>(`/api/projects/${id}/recompile`, {}),
+
     getDownloadUrl: (id: string) =>
       `${configs.API_BASE}/api/projects/${id}/download`,
+  },
+
+  revisions: {
+    listChunks: (projectId: string, chapterId: string) =>
+      Http.get<IChunkDetail[]>(
+        `/api/projects/${projectId}/chapters/${chapterId}/chunks`,
+      ),
+
+    reviseChunk: (
+      projectId: string,
+      chapterId: string,
+      chunkId: string,
+      data: { revised_text: string; comment?: string },
+    ) =>
+      Http.post<IChunkRevision>(
+        `/api/projects/${projectId}/chapters/${chapterId}/chunks/${chunkId}/revise`,
+        data,
+      ),
+
+    getRevisions: (projectId: string, chapterId: string, chunkId: string) =>
+      Http.get<IChunkRevision[]>(
+        `/api/projects/${projectId}/chapters/${chapterId}/chunks/${chunkId}/revisions`,
+      ),
+  },
+
+  extractions: {
+    start: (projectId: string, tokenBudget = 3000) =>
+      Http.post<{ id: string; status: string }>(
+        `/api/v1/projects/${projectId}/extractions`,
+        { sample_budget_tokens: tokenBudget },
+      ),
+
+    listCandidates: (projectId: string, statusFilter?: string) =>
+      Http.get<ICandidateTerm[]>(
+        `/api/v1/projects/${projectId}/extractions/candidates`,
+        statusFilter ? { status: statusFilter } : undefined,
+      ),
+
+    review: (
+      projectId: string,
+      candidateId: string,
+      action: "ACCEPT" | "REJECT" | "EDIT",
+      editData?: {
+        source_term?: string;
+        suggested_translation?: string;
+        notes?: string;
+        accept_after_edit?: boolean;
+      },
+    ) =>
+      Http.post<ICandidateTerm>(
+        `/api/v1/projects/${projectId}/extractions/candidates/${candidateId}/review`,
+        {
+          action,
+          edited_source_term: editData?.source_term,
+          edited_suggested_translation: editData?.suggested_translation,
+          edited_notes: editData?.notes,
+          accept_after_edit: editData?.accept_after_edit ?? true,
+        },
+      ),
+  },
+
+  tm: {
+    getExportUrl: (projectId: string, format = "tmx") =>
+      `${configs.API_BASE}/api/projects/${projectId}/tm/export?format=${format}`,
+
+    importTmx: async (projectId: string, file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(
+        `${configs.API_BASE}/api/projects/${projectId}/tm/import`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "TM Import failed");
+      }
+      return res.json();
+    },
+
+    semanticSearch: (
+      projectId: string,
+      query: string,
+      limit = 5,
+      minSimilarity = 0.7,
+    ) =>
+      Http.get<ISemanticTMResult[]>(
+        `/api/projects/${projectId}/tm/semantic-search`,
+        {
+          query,
+          limit,
+          min_similarity: minSimilarity,
+        },
+      ),
   },
 
   jobs: {
@@ -81,7 +180,7 @@ export const Apis = {
 
     delete: (entryId: string) => Http.delete(`/api/glossary/${entryId}`),
 
-    getExportUrl: (projectId: string, format: "csv" | "json" = "csv") =>
+    getExportUrl: (projectId: string, format: "csv" | "json" | "tbx" = "csv") =>
       `${configs.API_BASE}/api/projects/${projectId}/glossary/export?format=${format}`,
 
     import: async (

@@ -46,7 +46,7 @@ export default function CTable({
         <TableHeader className={classNameHeader}>
           <TableRow>
             {select && setSelect && (
-              <TableHead className="sticky left-0 bg-bacground z-10">
+              <TableHead className="sticky left-0 bg-background z-10">
                 <input
                   type="checkbox"
                   checked={select.length === column.length && column.length > 0}
@@ -58,7 +58,7 @@ export default function CTable({
               <TableHead
                 key={id}
                 className={cn(
-                  "font-medium text-base text-[#010101]",
+                  "font-medium text-base text-foreground",
                   styleTextHead,
                   {
                     "text-right": colConfig.length - 1 === id,
@@ -74,7 +74,7 @@ export default function CTable({
           {column?.map((row, rowIndex) => (
             <TableRow key={rowIndex}>
               {select && setSelect && (
-                <TableCell className="sticky left-0 bg-bacground">
+                <TableCell className="sticky left-0 bg-background">
                   <input
                     type="checkbox"
                     checked={select.includes(row.id)}
