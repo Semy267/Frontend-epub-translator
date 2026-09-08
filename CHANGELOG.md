@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.3.2] - 2026-09-08
+
+- (chore) - Bumped Next.js and `@next/eslint-plugin-next` to `15.3.9` to resolve Vercel security vulnerability advisory.
+
 # [1.3.1] - 2026-09-04
 
 - (fix) - Resolved theme toggle view-transition blink and white flash bug: synchronized DOM class mutation before snapshot capture, updated React state with `flushSync`, configured `mix-blend-mode: normal`, and implemented clean single-layer circular reveal with `forwards` fill mode.
