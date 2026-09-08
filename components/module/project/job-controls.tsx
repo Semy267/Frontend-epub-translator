@@ -31,7 +31,13 @@ export function JobControls({
     setLoading(true);
     try {
       await jobService.startTranslation(project.id);
-      toast.success("Translation job enqueued!");
+      if (project.is_guest) {
+        toast.info(
+          "🎮 Mode Tamu: Translasi dimulai dengan batas maksimal 5.000 karakter demo.",
+        );
+      } else {
+        toast.success("Translation job enqueued!");
+      }
       onJobUpdate();
     } catch (err: any) {
       const detail = err?.response?.data?.detail;

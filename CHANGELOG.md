@@ -2,6 +2,11 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.4.1] - 2026-09-08
+
+- (feat) - Added strict 10 MB file size limit and validation for Guest Demo mode on EPUB upload.
+- (feat) - Added active guest demo translation notification and IProject type extensions.
+
 # [1.4.0] - 2026-09-08
 
 - (feat) - Integrated Better Auth (`better-auth`) on Next.js with PostgreSQL adapter, email/password credentials, and anonymous plugin.

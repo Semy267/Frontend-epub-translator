@@ -6,12 +6,15 @@ import { Button } from "@/components/ui/button";
 import { projectService } from "@/services/projectService";
 import { toast } from "sonner";
 
+import { useAuth } from "@/components/shared/auth/auth-context";
+
 interface EpubUploadProps {
   projectId: string;
   onUploadSuccess: (project: IProject) => void;
 }
 
 export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
+  const { isGuest } = useAuth();
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -19,9 +22,18 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
 
   const handleFileSelect = (file: File) => {
     if (!file.name.toLowerCase().endsWith(".epub")) {
-      toast.error("Please select a valid .epub file");
+      toast.error("Format file tidak valid. Mohon pilih berkas .epub.");
       return;
     }
+
+    // Guest file size limit: 10 MB
+    if (isGuest && file.size > 10 * 1024 * 1024) {
+      toast.error(
+        `File terlalu besar (${(file.size / (1024 * 1024)).toFixed(1)} MB)! Mode Tamu dibatasi maksimal 10 MB. Silakan login Superadmin untuk akses tanpa batas.`,
+      );
+      return;
+    }
+
     setSelectedFile(file);
   };
 

@@ -28,6 +28,8 @@ declare interface IProject {
   telegram_chat_id?: string | null;
   telegram_bot_token?: string | null;
   global_tm_enabled?: boolean;
+  is_guest?: boolean;
+  expires_at?: string | null;
   epub_metadata?: {
     title?: string;
     author?: string;
