@@ -4,7 +4,7 @@ all notable changes to this project will be documented in this file.
 
 # [1.4.1] - 2026-09-08
 
-- (feat) - Added strict 10 MB file size limit and validation for Guest Demo mode on EPUB upload.
+- (fix) - Ensured guest mode defaults to true for any non-superadmin visitor and added double-guarded 10 MB client & server file upload validation.
 - (feat) - Added active guest demo translation notification and IProject type extensions.
 
 # [1.4.0] - 2026-09-08

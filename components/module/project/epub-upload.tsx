@@ -40,6 +40,13 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
   const handleUpload = async () => {
     if (!selectedFile) return;
 
+    if (isGuest && selectedFile.size > 10 * 1024 * 1024) {
+      toast.error(
+        `File terlalu besar (${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB)! Mode Tamu dibatasi maksimal 10 MB. Silakan login Superadmin untuk akses tanpa batas.`,
+      );
+      return;
+    }
+
     setUploading(true);
     try {
       const updatedProject = await projectService.uploadEpub(

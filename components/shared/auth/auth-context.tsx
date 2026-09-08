@@ -113,9 +113,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     continueAsGuest();
   };
 
-  const isGuest = user?.role === "GUEST" || user?.is_anonymous === true;
-  const isSuperadmin = user?.role === "SUPERADMIN" && !isGuest;
-  const role = isSuperadmin ? "SUPERADMIN" : isGuest ? "GUEST" : null;
+  const isSuperadmin = Boolean(
+    user?.role === "SUPERADMIN" && !user?.is_anonymous,
+  );
+  const isGuest = !isSuperadmin;
+  const role: "SUPERADMIN" | "GUEST" = isSuperadmin ? "SUPERADMIN" : "GUEST";
 
   return (
     <AuthContext.Provider
