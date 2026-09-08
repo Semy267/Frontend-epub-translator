@@ -4,6 +4,7 @@ import "./globals.css";
 import Client from "@/shared/layout/client";
 import Navbar from "@/components/shared/navbar";
 import Query from "@/components/shared/layout/query";
+import { AuthProvider } from "@/components/shared/auth/auth-context";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -32,10 +33,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Query>
-          <Client>
-            <Navbar />
-            {children}
-          </Client>
+          <AuthProvider>
+            <Client>
+              <Navbar />
+              {children}
+            </Client>
+          </AuthProvider>
         </Query>
       </body>
     </html>

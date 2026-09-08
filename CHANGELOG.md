@@ -2,6 +2,12 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.4.0] - 2026-09-08
+
+- (feat) - Integrated Better Auth (`better-auth`) on Next.js with PostgreSQL adapter, email/password credentials, and anonymous plugin.
+- (feat) - Superadmin vs Guest Demo Mode: Portfolio visitors enjoy frictionless anonymous demo access with 5,000 char translation limit & 24h retention banner. Superadmins can log in for unlimited full novel translation.
+- (feat) - Added LoginDialog, DemoBanner, and dynamic Navbar role indicators.
+
 # [1.3.2] - 2026-09-08
 
 - (chore) - Bumped Next.js and `@next/eslint-plugin-next` to `15.3.9` to resolve Vercel security vulnerability advisory.

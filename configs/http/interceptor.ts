@@ -18,17 +18,12 @@ const createAxiosInstance = (baseURL: string = ""): AxiosInstance => {
 
 const applyInterceptor = (axiosInstance: AxiosInstance) => {
   axiosInstance.interceptors.request.use(async (request) => {
-    // const sessionClient: any = await getSession();
-    // const sessionServer: any =
-    //   typeof window == "undefined"
-    //     ? ((await getServerSession(auth)) as any)
-    //     : null;
-
-    // const token = sessionClient?.user?.token || sessionServer?.token;
-    // if (token) {
-    //   request.headers.Authorization = `Bearer ${token}`;
-    // }
-
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("token");
+      if (token) {
+        request.headers.Authorization = `Bearer ${token}`;
+      }
+    }
     return request;
   });
   axiosInstance.interceptors.response.use((response) => response, errorHandler);

@@ -4,8 +4,14 @@ import { IGlossaryImportResult } from "../glossaryService";
 
 export const Apis = {
   auth: {
-    login: (payload: any) => Http.post("/api/auth/signIn", payload),
-    register: (payload: any) => Http.post("/api/auth/signUp", payload),
+    login: (payload: any) =>
+      Http.post<{ access_token: string; user: any }>(
+        "/api/auth/login",
+        payload,
+      ),
+    guestLogin: () =>
+      Http.post<{ access_token: string; user: any }>("/api/auth/guest", {}),
+    me: () => Http.get<any>("/api/auth/me"),
   },
 
   projects: {
