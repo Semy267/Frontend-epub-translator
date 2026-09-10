@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.0-wip] - 2026-09-10
+
+- (docs) - Added neo-brutalist full frontend redesign specification covering design tokens, landing page layout, and phased implementation plan.
+
 # [1.4.1] - 2026-09-08
 
 - (fix) - Ensured guest mode defaults to true for any non-superadmin visitor and added double-guarded 10 MB client & server file upload validation.
