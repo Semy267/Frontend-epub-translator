@@ -56,23 +56,26 @@ export function LoginDialog({ trigger, open, onOpenChange }: LoginDialogProps) {
   return (
     <Dialog open={showOpen} onOpenChange={setShowOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="sm:max-w-md bg-card border border-border text-foreground">
+      <DialogContent className="sm:max-w-md bg-card border-2 border-border shadow-hard-xl text-foreground rounded-none">
         <DialogHeader>
-          <div className="mx-auto w-10 h-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-2">
+          <div className="mx-auto w-10 h-10 bg-accent text-accent-foreground border-2 border-border shadow-hard flex items-center justify-center mb-2">
             <ShieldCheck className="w-5 h-5" />
           </div>
-          <DialogTitle className="text-center text-lg font-bold">
+          <DialogTitle className="text-center text-lg font-bold uppercase tracking-tight font-[family-name:var(--font-space-grotesk)]">
             {isSuperadmin ? "Akun Superadmin Aktif" : "Masuk ke Platform"}
           </DialogTitle>
-          <DialogDescription className="text-center text-xs text-muted-foreground">
+          <DialogDescription className="text-center text-xs text-muted-foreground font-mono">
             Akses portofolio demo publik atau masuk sebagai Superadmin untuk
             translasi novel penuh tanpa batas.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleAdminSubmit} className="space-y-4 py-2">
-          <div className="space-y-2">
-            <Label htmlFor="admin-email" className="text-xs font-semibold">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="admin-email"
+              className="text-xs font-mono uppercase font-bold"
+            >
               Email Superadmin
             </Label>
             <Input
@@ -81,14 +84,17 @@ export function LoginDialog({ trigger, open, onOpenChange }: LoginDialogProps) {
               placeholder="admin@epubtranslator.ai"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-9 text-xs"
+              className="h-10 text-xs border-2 border-border rounded-none"
               required
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="admin-pass" className="text-xs font-semibold">
+              <Label
+                htmlFor="admin-pass"
+                className="text-xs font-mono uppercase font-bold"
+              >
                 Password
               </Label>
             </div>
@@ -98,14 +104,14 @@ export function LoginDialog({ trigger, open, onOpenChange }: LoginDialogProps) {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-9 text-xs"
+              className="h-10 text-xs border-2 border-border rounded-none"
               required
             />
           </div>
 
           <Button
             type="submit"
-            className="w-full h-9 text-xs font-semibold gap-1.5"
+            className="w-full h-10 text-xs font-bold uppercase gap-2 border-2 border-border shadow-hard"
             disabled={submitting}
           >
             <Lock className="w-3.5 h-3.5" />
@@ -115,10 +121,10 @@ export function LoginDialog({ trigger, open, onOpenChange }: LoginDialogProps) {
 
         <div className="relative my-2">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border" />
+            <span className="w-full border-t-2 border-border" />
           </div>
-          <div className="relative flex justify-center text-[10px] uppercase">
-            <span className="bg-card px-2 text-muted-foreground font-medium">
+          <div className="relative flex justify-center text-[10px] uppercase font-mono font-bold">
+            <span className="bg-card px-2 text-muted-foreground">
               Atau Mode Portofolio Demo
             </span>
           </div>
@@ -130,12 +136,12 @@ export function LoginDialog({ trigger, open, onOpenChange }: LoginDialogProps) {
             variant="outline"
             onClick={handleGuestClick}
             disabled={submitting}
-            className="w-full h-9 text-xs gap-1.5 border-border hover:bg-secondary"
+            className="w-full h-10 text-xs font-bold uppercase gap-2 border-2 border-border shadow-hard hover:bg-secondary"
           >
             <UserCheck className="w-3.5 h-3.5 text-primary" />
             Lanjut sebagai Tamu (Guest Demo)
           </Button>
-          <p className="text-[11px] text-muted-foreground text-center">
+          <p className="text-[11px] text-muted-foreground text-center font-mono">
             Mode Tamu dibatasi <b>5.000 karakter</b> translasi dan proyek demo
             akan otomatis dihapus dalam <b>24 jam</b>.
           </p>

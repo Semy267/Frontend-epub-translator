@@ -6,6 +6,11 @@ all notable changes to this project will be documented in this file.
 
 - (docs) - Added neo-brutalist full frontend redesign specification covering design tokens, landing page layout, and phased implementation plan.
 - (docs) - Completed Section 3 design spec covering all interior pages: Project List, Project Detail, Chunk Editor, Demo Banner, Settings, Glossary.
+- (feat) - Phase 1 Design System: rewrote globals.css with paper/charcoal tokens, always-black borders, grid background for light/dark, shadow-hard utility classes.
+- (feat) - Phase 1 Design System: switched to Space Grotesk (Google Fonts) + Geist Mono, updated layout.tsx font stack.
+- (feat) - Phase 1 Design System: rewrote button.tsx with brutalist variants (no radius, 2px border, hard shadow lift effect) and added lime/yellow new variants.
+- (feat) - Phase 2 Landing Page: redesigned landing page `/` with 5 neo-brutalist sections, EPUB illustration, interactive bilingual preview, 6 alternating feature cards, and bottom CTA banner.
+- (feat) - Phase 2 Navbar & Dialogs: brutalist navbar with monospace uppercase links, hard-shadow role badges (lime superadmin, yellow guest), and brutalist login dialog & demo banner.
 
 # [1.4.1] - 2026-09-08
 

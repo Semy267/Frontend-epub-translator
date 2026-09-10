@@ -59,7 +59,7 @@ export function ThemeToggle() {
     <button
       onClick={toggleTheme}
       aria-label="Toggle Theme"
-      className="p-2 rounded-lg hover:bg-secondary/60 transition-colors cursor-pointer"
+      className="p-2 border-2 border-border bg-card hover:bg-secondary transition-colors cursor-pointer shadow-hard"
     >
       {isDark ? (
         <FiSun size={20} className="text-amber-500" />

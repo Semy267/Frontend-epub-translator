@@ -5,17 +5,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   Cpu,
   Download,
   FileCode2,
-  FileText,
   Globe2,
   History,
   Layers,
   Repeat2,
   ShieldCheck,
-  Sparkles,
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,110 +47,249 @@ const SAMPLES = [
   },
 ];
 
+const FEATURE_CARDS = [
+  {
+    icon: Cpu,
+    title: "BYOK & Local LLM Freedom",
+    body: "Bring your own API keys for Gemini, Claude, OpenAI, DeepSeek, or connect self-hosted local Ollama & vLLM models without cloud vendor lock-in.",
+    bg: "bg-card",
+    iconColor: "text-foreground",
+    textColor: "text-foreground",
+    mutedColor: "text-muted-foreground",
+  },
+  {
+    icon: Layers,
+    title: "Dual Translation Memory",
+    body: "Combines exact SHA-256 sentence hashing with PostgreSQL pgvector cosine similarity to recall previous translations and cut token costs.",
+    bg: "bg-accent",
+    iconColor: "text-accent-foreground",
+    textColor: "text-accent-foreground",
+    mutedColor: "text-accent-foreground/80",
+  },
+  {
+    icon: Globe2,
+    title: "CAT Standards (TBX & TMX)",
+    body: "Full industry interoperability: import and export TBX (ISO 30042) glossaries and TMX translation memories with Trados, OmegaT, and more.",
+    bg: "bg-card",
+    iconColor: "text-foreground",
+    textColor: "text-foreground",
+    mutedColor: "text-muted-foreground",
+  },
+  {
+    icon: History,
+    title: "Bilingual Post-Editor & Audit",
+    body: "Review and edit translations chunk by chunk. Every edit creates an immutable revision history with zero data loss and automated auditing.",
+    bg: "bg-accent-yellow",
+    iconColor: "text-foreground",
+    textColor: "text-foreground",
+    mutedColor: "text-foreground/70",
+  },
+  {
+    icon: Repeat2,
+    title: "Selective Chapter Re-translation",
+    body: "Select one or multiple chapters to re-translate with custom prompts or bypassed cache, with instant in-place zip merging.",
+    bg: "bg-card",
+    iconColor: "text-foreground",
+    textColor: "text-foreground",
+    mutedColor: "text-muted-foreground",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Integrity & Refusal Safety",
+    body: "Automated quality gates detect AI model refusal or truncated responses, safely falling back to preserve source text rather than corrupting the book.",
+    bg: "bg-accent-coral",
+    iconColor: "text-white",
+    textColor: "text-white",
+    mutedColor: "text-white/80",
+  },
+];
+
+const HOW_IT_WORKS = [
+  {
+    num: "01",
+    title: "Upload EPUB",
+    body: "Drag & drop your EPUB file. The system parses spine paths, chapters, and calculates estimated tokens.",
+  },
+  {
+    num: "02",
+    title: "AI Translation & Memory",
+    body: "The worker streams translations chunk-by-chunk with terminology enforcement and live progress tracking.",
+  },
+  {
+    num: "03",
+    title: "Download",
+    body: "Download your finalized EPUB file instantly with 100% preserved layout, or fine-tune with the Post-Editor.",
+  },
+];
+
 export default function LandingPage() {
   const [activeSampleIndex, setActiveSampleIndex] = useState(0);
   const activeSample = SAMPLES[activeSampleIndex];
 
   return (
-    <div className="min-h-screen pt-16 pb-20 space-y-24">
-      {/* 1. Hero Section */}
-      <section className="relative overflow-hidden py-16 sm:py-24">
-        {/* Subtle Frosted Background Blobs */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[350px] bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10" />
+    <div className="min-h-screen pt-16">
+      {/* ── 1. HERO ──────────────────────────────────────────────── */}
+      <section className="container py-20 sm:py-28">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          {/* Left — Text & CTA */}
+          <div className="space-y-6">
+            {/* Mono label */}
+            <p className="font-[family-name:var(--font-geist-mono)] text-sm text-accent uppercase tracking-widest">
+              // EPUB TRANSLATION ENGINE
+            </p>
 
-        <div className="container px-4 text-center max-w-4xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/70 bg-card/60 backdrop-blur-md text-xs font-medium text-foreground shadow-xs">
-            <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-            <span>Next-Gen EPUB Localization Platform</span>
+            {/* H1 */}
+            <h1 className="text-6xl sm:text-7xl lg:text-8xl font-extrabold uppercase leading-[0.95] tracking-tight text-foreground">
+              TRANSLATE
+              <br />
+              ENTIRE
+              <br />
+              EPUB BOOKS
+            </h1>
+
+            {/* Highlight block */}
+            <div className="bg-primary border-2 border-border px-5 py-3 inline-block shadow-hard">
+              <span className="text-primary-foreground font-bold text-lg sm:text-xl uppercase tracking-wide">
+                WITHOUT BREAKING FORMAT
+              </span>
+            </div>
+
+            {/* Subtext */}
+            <p className="text-base text-muted-foreground max-w-md leading-relaxed">
+              Preserve 100% of formatting, images, CSS stylesheets, and chapter
+              hierarchy. Powered by BYOK models, dual Translation Memory, and
+              non-destructive post-editing.
+            </p>
+
+            {/* CTAs */}
+            <div className="flex flex-wrap gap-3">
+              <Link href="/projects/new">
+                <Button size="lg" className="gap-2">
+                  Start Translating <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link href="/projects">
+                <Button size="lg" variant="outline" className="gap-2">
+                  <BookOpen className="h-4 w-4" /> Explore Workspace
+                </Button>
+              </Link>
+            </div>
+
+            {/* Stat strip */}
+            <div className="flex items-stretch divide-x-2 divide-border border-y-2 border-border">
+              <div className="flex flex-col gap-0.5 pr-6 py-4">
+                <span className="font-[family-name:var(--font-geist-mono)] font-bold text-lg text-foreground">
+                  100%
+                </span>
+                <span className="font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                  XML Preserved
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 px-6 py-4">
+                <span className="font-[family-name:var(--font-geist-mono)] font-bold text-lg text-foreground">
+                  0-TOKEN
+                </span>
+                <span className="font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Recompile
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-6 py-4">
+                <span className="font-[family-name:var(--font-geist-mono)] font-bold text-lg text-foreground">
+                  DUAL
+                </span>
+                <span className="font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Memory Cache
+                </span>
+              </div>
+            </div>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-foreground tracking-tight leading-[1.15]">
-            Translate Entire EPUB Books{" "}
-            <span className="text-primary">Without Breaking Format</span>
-          </h1>
+          {/* Right — EPUB Illustration */}
+          <div className="flex items-center justify-center relative">
+            {/* Decorative asterisk */}
+            <span className="absolute top-0 right-8 text-5xl text-accent font-bold select-none hidden lg:block">
+              ✦
+            </span>
 
-          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Preserve 100% of formatting, images, CSS stylesheets, and chapter
-            hierarchy. Powered by flexible BYOK models, dual Translation Memory,
-            and non-destructive post-editing.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-            <Link href="/projects/new">
-              <Button size="lg" className="gap-2 h-11 px-6 shadow-sm">
-                Start Translating Free <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/projects">
-              <Button
-                size="lg"
-                variant="outline"
-                className="gap-2 h-11 px-6 border-border/70 bg-card/60 backdrop-blur-md hover:bg-secondary"
+            {/* EPUB book box */}
+            <div className="relative">
+              <div
+                className="w-40 h-52 bg-card border-[3px] border-border shadow-hard-xl flex flex-col items-center justify-center gap-3"
+                style={{ transform: "rotate(-2deg)" }}
               >
-                <BookOpen className="h-4 w-4 text-primary" /> Explore Workspace
-              </Button>
-            </Link>
-          </div>
-
-          {/* Quick Glass Stat Badges */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-8 max-w-3xl mx-auto text-left">
-            <div className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs">
-              <div className="flex items-center gap-2 text-primary text-xs font-semibold">
-                <FileCode2 className="h-4 w-4" /> 100% XML Preserved
+                <BookOpen
+                  className="h-14 w-14 text-primary"
+                  strokeWidth={1.5}
+                />
+                <span className="font-[family-name:var(--font-geist-mono)] font-bold text-foreground text-sm uppercase tracking-wider">
+                  EPUB
+                </span>
+                <div className="w-full border-t-2 border-border" />
+                <span className="font-[family-name:var(--font-geist-mono)] text-[10px] text-muted-foreground uppercase tracking-widest px-3 text-center">
+                  Format Intact
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground">
-                XHTML markup, custom fonts, and table of contents remain
-                strictly intact.
-              </p>
-            </div>
 
-            <div className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs">
-              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
-                <Zap className="h-4 w-4" /> 0-Token Recompilation
+              {/* Sticker */}
+              <div
+                className="absolute -bottom-4 -right-8 bg-accent-yellow border-2 border-border px-3 py-1.5 shadow-hard"
+                style={{ transform: "rotate(3deg)" }}
+              >
+                <span className="font-bold text-foreground text-xs uppercase tracking-wide whitespace-nowrap">
+                  FORMAT SAFE ✓
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Edit translations segment-by-segment and assemble the EPUB with
-                zero API cost.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs">
-              <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-xs font-semibold">
-                <Layers className="h-4 w-4" /> Dual Memory Cache
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Exact hash and vector semantic matching cut redundant token
-                spend across chapters.
-              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Interactive Bilingual Reader Showcase (Frosted Glass Card) */}
-      <section className="container px-4 max-w-5xl mx-auto space-y-6">
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-            Human-Grade Bilingual Precision
-          </h2>
-          <p className="text-sm text-muted-foreground max-w-lg mx-auto">
-            See how the translation engine enforces context, terminology, and
-            natural Indonesian phrasing.
-          </p>
+      {/* ── 2. BILINGUAL DEMO ────────────────────────────────────── */}
+      <section className="container py-16">
+        {/* Header row */}
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-foreground font-bold text-xl sm:text-2xl">
+                ■
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-foreground">
+                Human-Grade Bilingual Precision
+              </h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              See how context, terminology, and natural flow are preserved — not
+              word-for-word.
+            </p>
+          </div>
+
+          {/* Sticker */}
+          <div
+            className="hidden sm:block bg-accent-yellow border-2 border-border px-4 py-2 shadow-hard shrink-0 self-start"
+            style={{ transform: "rotate(-3deg)" }}
+          >
+            <div className="text-foreground font-bold text-xs uppercase leading-relaxed">
+              ACCURATE.
+              <br />
+              NATURAL.
+              <br />
+              READABLE.
+            </div>
+          </div>
         </div>
 
-        {/* Tab Selector */}
-        <div className="flex justify-center">
-          <div className="inline-flex p-1 rounded-xl bg-secondary/60 border border-border/60 backdrop-blur-md gap-1">
+        {/* Tab selector */}
+        <div className="flex mb-4">
+          <div className="inline-flex border-2 border-border overflow-hidden">
             {SAMPLES.map((sample, idx) => (
               <button
                 key={sample.id}
                 onClick={() => setActiveSampleIndex(idx)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                className={`px-4 py-2 text-xs font-bold uppercase tracking-wide transition-colors ${
                   activeSampleIndex === idx
-                    ? "bg-card text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
+                } ${idx > 0 ? "border-l-2 border-border" : ""}`}
               >
                 {sample.title}
               </button>
@@ -161,55 +297,48 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Showcase Glass Card */}
-        <div className="rounded-2xl border border-border/70 bg-card/75 backdrop-blur-xl p-6 sm:p-8 shadow-xl space-y-6">
-          <div className="flex items-center justify-between border-b border-border/50 pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-semibold text-foreground">
-                Active Translation Segment
+        {/* Panel */}
+        <div className="border-2 border-border shadow-hard-lg">
+          {/* Column headers */}
+          <div className="grid grid-cols-1 md:grid-cols-2 border-b-2 border-border">
+            <div className="bg-secondary px-5 py-3 border-b-2 md:border-b-0 md:border-r-2 border-border">
+              <span className="font-[family-name:var(--font-geist-mono)] text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                Source / English
               </span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
-              <span className="px-2 py-0.5 rounded bg-secondary/60 border border-border/50">
-                English (Original) → Indonesian (Target)
+            <div className="bg-secondary px-5 py-3 flex items-center justify-between">
+              <span className="font-[family-name:var(--font-geist-mono)] text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                AI Translation / Indonesian
+              </span>
+              <span
+                className="bg-accent border-2 border-border px-2 py-0.5 text-[10px] font-bold uppercase text-accent-foreground"
+                style={{ transform: "rotate(-2deg)" }}
+              >
+                VERIFIED ✓
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Left: Original */}
-            <div className="space-y-2.5 p-4 rounded-xl bg-background/50 border border-border/50">
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                Source Segment
-              </span>
+          {/* Content */}
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            <div className="p-5 md:border-r-2 border-border">
               <p className="text-sm text-foreground/90 leading-relaxed italic">
-                "{activeSample.source}"
+                &ldquo;{activeSample.source}&rdquo;
               </p>
             </div>
-
-            {/* Right: Translated */}
-            <div className="space-y-2.5 p-4 rounded-xl bg-primary/5 border border-primary/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-primary uppercase tracking-wider">
-                  AI Translation Result
-                </span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-                  ✓ Quality Verified
-                </span>
-              </div>
+            <div className="p-5 space-y-3">
               <p className="text-sm text-foreground font-medium leading-relaxed">
-                "{activeSample.translation}"
+                &ldquo;{activeSample.translation}&rdquo;
               </p>
               {activeSample.terms.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-primary/10">
-                  <span className="text-[10px] text-muted-foreground">
-                    Enforced Glossary:
+                <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t-2 border-border">
+                  <span className="font-[family-name:var(--font-geist-mono)] text-[10px] text-muted-foreground uppercase">
+                    Glossary:
                   </span>
                   {activeSample.terms.map((t, i) => (
                     <span
                       key={i}
-                      className="px-2 py-0.5 rounded-md bg-card border border-border text-[11px] text-primary font-medium"
+                      className="border-2 border-border px-2 py-0.5 font-[family-name:var(--font-geist-mono)] text-[11px] font-bold text-foreground bg-secondary"
                     >
                       {t}
                     </span>
@@ -221,195 +350,124 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3. Core Features Grid (Frosted Glass Cards) */}
-      <section
-        id="features"
-        className="container px-4 max-w-6xl mx-auto space-y-10"
-      >
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-            Built for Serious Readers & Publishers
+      {/* ── 3. FEATURE CARDS ─────────────────────────────────────── */}
+      <section id="features" className="container py-16">
+        {/* Section header */}
+        <div className="mb-10">
+          <h2 className="text-5xl sm:text-6xl font-extrabold uppercase leading-[0.95] tracking-tight text-foreground">
+            BUILT FOR
+            <br />
+            SERIOUS READERS
+            <br />
+            &amp; PUBLISHERS
           </h2>
-          <p className="text-sm text-muted-foreground max-w-xl mx-auto">
+          <p className="text-sm text-muted-foreground mt-4 max-w-lg">
             Enterprise-grade translation architecture designed specifically for
             EPUB standards and complex book layouts.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {/* Card 1 */}
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs hover:bg-card/80 hover:border-primary/50 transition-all duration-300">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-              <Cpu className="h-5 w-5" />
-            </div>
-            <h3 className="font-semibold text-base text-foreground">
-              BYOK & Local LLM Freedom
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Bring your own API keys for Gemini, Claude, OpenAI, DeepSeek, or
-              connect self-hosted local Ollama & vLLM models without cloud
-              vendor lock-in.
-            </p>
-          </div>
-
-          {/* Card 2 */}
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs hover:bg-card/80 hover:border-primary/50 transition-all duration-300">
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-              <Layers className="h-5 w-5" />
-            </div>
-            <h3 className="font-semibold text-base text-foreground">
-              Dual Translation Memory
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Combines exact SHA-256 sentence hashing with PostgreSQL pgvector
-              cosine similarity to recall previous translations and cut token
-              costs.
-            </p>
-          </div>
-
-          {/* Card 3 */}
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs hover:bg-card/80 hover:border-primary/50 transition-all duration-300">
-            <div className="h-10 w-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
-              <Globe2 className="h-5 w-5" />
-            </div>
-            <h3 className="font-semibold text-base text-foreground">
-              CAT Standards (TBX & TMX)
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Full industry interoperability: import and export TBX (ISO 30042)
-              glossaries and TMX translation memories with your favorite CAT
-              tools like Trados and OmegaT.
-            </p>
-          </div>
-
-          {/* Card 4 */}
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs hover:bg-card/80 hover:border-primary/50 transition-all duration-300">
-            <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
-              <History className="h-5 w-5" />
-            </div>
-            <h3 className="font-semibold text-base text-foreground">
-              Bilingual Post-Editor & Audit
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Review and edit translations chunk by chunk. Every edit creates an
-              immutable revision history with zero data loss and automated
-              auditing.
-            </p>
-          </div>
-
-          {/* Card 5 */}
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs hover:bg-card/80 hover:border-primary/50 transition-all duration-300">
-            <div className="h-10 w-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-              <Repeat2 className="h-5 w-5" />
-            </div>
-            <h3 className="font-semibold text-base text-foreground">
-              Selective Chapter Re-translation
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Select one or multiple chapters to re-translate with custom
-              prompts or bypassed cache, with instant in-place zip merging.
-            </p>
-          </div>
-
-          {/* Card 6 */}
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs hover:bg-card/80 hover:border-primary/50 transition-all duration-300">
-            <div className="h-10 w-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <h3 className="font-semibold text-base text-foreground">
-              Integrity & Refusal Safety
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Automated quality gates detect AI model refusal or truncated
-              responses, safely falling back to preserve source text rather than
-              corrupting the book.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Workflow Section */}
-      <section className="container px-4 max-w-5xl mx-auto space-y-8">
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-            How It Works
-          </h2>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            From raw EPUB to publication-ready translated ebook in three simple
-            steps.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs">
-            <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center font-bold text-sm text-foreground">
-              1
-            </div>
-            <h4 className="font-semibold text-sm text-foreground">
-              Upload EPUB
-            </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Drag & drop your EPUB file. The system parses spine paths,
-              chapters, and calculates estimated tokens.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs">
-            <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center font-bold text-sm text-foreground">
-              2
-            </div>
-            <h4 className="font-semibold text-sm text-foreground">
-              AI Translation & Memory
-            </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              The worker streams translations chunk-by-chunk with terminology
-              enforcement and live progress tracking.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-3 shadow-xs">
-            <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center font-bold text-sm text-foreground">
-              3
-            </div>
-            <h4 className="font-semibold text-sm text-foreground">
-              Instant EPUB Download
-            </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Download your finalized EPUB file instantly with 100% preserved
-              layout, or fine-tune with the Post-Editor.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Bottom Call to Action (Frosted Glass) */}
-      <section className="container px-4 max-w-4xl mx-auto">
-        <div className="rounded-3xl border border-border/70 bg-card/75 backdrop-blur-xl p-8 sm:p-12 text-center space-y-6 shadow-xl">
-          <div className="space-y-2">
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-              Ready to Translate Your First Book?
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-lg mx-auto">
-              Start your translation project now and experience human-grade
-              Indonesian localization with zero format corruption.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link href="/projects/new">
-              <Button size="lg" className="gap-2 shadow-sm">
-                Create New Project <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/projects">
-              <Button
-                size="lg"
-                variant="outline"
-                className="gap-2 border-border/70 bg-card/60 hover:bg-secondary"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 border-2 border-border shadow-hard-lg">
+          {FEATURE_CARDS.map((card, idx) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={idx}
+                className={`${card.bg} p-6 space-y-3 ${
+                  idx < 3 ? "border-b-2" : ""
+                } ${idx % 3 !== 2 ? "md:border-r-2" : ""} border-border`}
               >
-                Go to Workspace
-              </Button>
-            </Link>
+                <Icon className={`h-10 w-10 ${card.iconColor}`} />
+                <h3
+                  className={`font-bold text-sm uppercase tracking-wide ${card.textColor}`}
+                >
+                  {card.title}
+                </h3>
+                <p className={`text-xs leading-relaxed ${card.mutedColor}`}>
+                  {card.body}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── 4. HOW IT WORKS ──────────────────────────────────────── */}
+      <section className="container py-16">
+        <h2 className="text-5xl sm:text-6xl font-extrabold uppercase leading-[0.95] tracking-tight text-foreground mb-12">
+          HOW IT
+          <br />
+          WORKS
+        </h2>
+
+        <div className="space-y-0">
+          {HOW_IT_WORKS.map((step, idx) => (
+            <div key={step.num}>
+              <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-4 sm:gap-8 items-start py-8 border-t-2 border-border">
+                {/* Number */}
+                <span
+                  className="font-extrabold leading-none select-none text-foreground"
+                  style={{ fontSize: "clamp(64px, 8vw, 100px)", opacity: 0.12 }}
+                >
+                  {step.num}
+                </span>
+                {/* Content */}
+                <div className="space-y-2 pt-2">
+                  <h3 className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-foreground">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
+                    {step.body}
+                  </p>
+                </div>
+              </div>
+              {idx < HOW_IT_WORKS.length - 1 && (
+                <div className="flex justify-center sm:justify-start sm:pl-[152px] py-2">
+                  <span className="font-[family-name:var(--font-geist-mono)] text-2xl text-muted-foreground">
+                    ↓
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+          {/* Bottom border */}
+          <div className="border-t-2 border-border" />
+        </div>
+      </section>
+
+      {/* ── 5. CTA ───────────────────────────────────────────────── */}
+      <section className="container py-16 pb-24">
+        <div className="border-[3px] border-border shadow-hard-xl p-8 sm:p-14 relative overflow-hidden">
+          {/* Watermark */}
+          <span
+            className="absolute bottom-2 right-4 font-[family-name:var(--font-geist-mono)] font-bold text-foreground select-none pointer-events-none"
+            style={{ fontSize: "clamp(40px, 8vw, 72px)", opacity: 0.05 }}
+          >
+            EPUB.ai
+          </span>
+
+          <div className="relative space-y-6 max-w-2xl">
+            <h2 className="text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight text-foreground">
+              READY TO TRANSLATE
+              <br />
+              YOUR FIRST BOOK?
+            </h2>
+            <p className="text-sm text-muted-foreground max-w-md">
+              Start your translation project now and experience human-grade
+              localization with zero format corruption.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/projects/new">
+                <Button size="lg" className="gap-2">
+                  Create New Project <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link href="/projects">
+                <Button size="lg" variant="outline" className="gap-2">
+                  <Download className="h-4 w-4" /> Go to Workspace
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>

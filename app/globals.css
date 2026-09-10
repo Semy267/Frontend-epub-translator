@@ -17,50 +17,70 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-yellow: var(--accent-yellow);
+  --color-accent-coral: var(--accent-coral);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Shadow tokens */
+  --shadow-hard: 4px 4px 0 #0a0a0a;
+  --shadow-hard-lg: 6px 6px 0 #0a0a0a;
+  --shadow-hard-xl: 8px 8px 0 #0a0a0a;
 }
 
 @layer base {
   :root {
-    --radius: 0.5rem;
+    --radius: 0px;
+    --radius-sm: 4px;
     --height-navbar: 3.5rem;
 
-    --background: #ffffff;
-    --foreground: #09090b;
-    --card: #ffffff;
-    --card-foreground: #09090b;
-    --popover: #ffffff;
-    --popover-foreground: #09090b;
-    --primary: #2563eb;
+    /* Paper / Light mode */
+    --background: #f3f0e8;
+    --foreground: #0a0a0a;
+    --card: #fafaf7;
+    --card-foreground: #0a0a0a;
+    --popover: #fafaf7;
+    --popover-foreground: #0a0a0a;
+    --primary: #1d4ed8;
     --primary-foreground: #ffffff;
-    --secondary: #f4f4f5;
-    --secondary-foreground: #18181b;
-    --muted: #f4f4f5;
-    --muted-foreground: #71717a;
-    --accent: #10b981;
-    --accent-foreground: #ffffff;
-    --input: #f4f4f5;
-    --border: #e4e4e7;
+    --secondary: #e8e4d8;
+    --secondary-foreground: #0a0a0a;
+    --muted: #e8e4d8;
+    --muted-foreground: #525252;
+    --accent: #84cc16;
+    --accent-foreground: #0a0a0a;
+    --accent-yellow: #eab308;
+    --accent-coral: #ef4444;
+    --input: #e8e4d8;
+    --border: #0a0a0a;
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
   }
 
   .dark {
-    --background: #090d16;
-    --foreground: #f8fafc;
-    --card: #0f172a;
-    --card-foreground: #f8fafc;
-    --popover: #0f172a;
-    --popover-foreground: #f8fafc;
-    --primary: #38bdf8;
-    --primary-foreground: #090d16;
-    --secondary: #1e293b;
-    --secondary-foreground: #f8fafc;
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-    --accent: #10b981;
-    --accent-foreground: #ffffff;
-    --input: #1e293b;
-    --border: #334155;
+    /* Charcoal / Dark mode */
+    --background: #141414;
+    --foreground: #f0ede5;
+    --card: #1c1c1c;
+    --card-foreground: #f0ede5;
+    --popover: #1c1c1c;
+    --popover-foreground: #f0ede5;
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --secondary: #2a2a2a;
+    --secondary-foreground: #f0ede5;
+    --muted: #2a2a2a;
+    --muted-foreground: #a3a3a3;
+    --accent: #a3e635;
+    --accent-foreground: #0a0a0a;
+    --accent-yellow: #fde047;
+    --accent-coral: #f87171;
+    --input: #2a2a2a;
+    --border: #0a0a0a;
+    --destructive: #f87171;
+    --destructive-foreground: #0a0a0a;
   }
 
   *,
@@ -69,6 +89,43 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--border);
+  }
+
+  html {
+    /* Grid background — light mode */
+    background-color: var(--background);
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 31px,
+        rgba(0, 0, 0, 0.04) 31px,
+        rgba(0, 0, 0, 0.04) 32px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 31px,
+        rgba(0, 0, 0, 0.04) 31px,
+        rgba(0, 0, 0, 0.04) 32px
+      );
+  }
+
+  html.dark {
+    /* Grid background — dark mode */
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 31px,
+        rgba(255, 255, 255, 0.05) 31px,
+        rgba(255, 255, 255, 0.05) 32px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 31px,
+        rgba(255, 255, 255, 0.05) 31px,
+        rgba(255, 255, 255, 0.05) 32px
+      );
   }
 
   body {
@@ -83,20 +140,44 @@
   h6 {
     @apply font-semibold;
   }
-  h2 {
-    @apply text-xl;
-  }
+
   button {
     @apply cursor-pointer focus:outline-hidden focus:ring-0 focus-visible:ring-0 focus-visible:outline-hidden;
   }
+
   em {
     @apply text-xs text-red-500;
   }
 }
 
+/* ─── BRUTALIST UTILITIES ─────────────────────────────────── */
+
+@utility shadow-hard {
+  box-shadow: 4px 4px 0 #0a0a0a;
+}
+
+@utility shadow-hard-lg {
+  box-shadow: 6px 6px 0 #0a0a0a;
+}
+
+@utility shadow-hard-xl {
+  box-shadow: 8px 8px 0 #0a0a0a;
+}
+
+@utility border-brutal {
+  border: 2px solid #0a0a0a;
+}
+
+@utility border-brutal-heavy {
+  border: 3px solid #0a0a0a;
+}
+
+/* ─── GENERAL UTILITIES ───────────────────────────────────── */
+
 @utility text-balance {
   text-wrap: balance;
 }
+
 @utility container {
   max-width: 1120px;
   width: 100%;
@@ -104,11 +185,15 @@
   padding-inline: clamp(1rem, 1.5vw, 2rem);
 }
 
+/* ─── FORM ELEMENTS ───────────────────────────────────────── */
+
 .input {
-  @apply h-10 w-full rounded-md border border-border bg-input px-3 py-2;
+  @apply h-10 w-full border-2 border-border bg-input px-3 py-2;
+  border-radius: 0;
 }
 
-/* SKELETON */
+/* ─── SKELETON ────────────────────────────────────────────── */
+
 @keyframes skeleton-loading {
   0% {
     background-position: 200% 0;
@@ -130,14 +215,14 @@
   animation: skeleton-loading 1.8s linear infinite;
 }
 
-/* END SKELETON */
+/* ─── LOADING SPINNER ─────────────────────────────────────── */
 
-/* LOADING */
 .loader {
   position: relative;
   width: 64px;
   height: 60px;
 }
+
 .loader::after {
   content: "";
   position: absolute;
@@ -149,6 +234,7 @@
   border-radius: 0 0 50px 50px;
   animation: move 0.5s linear infinite alternate;
 }
+
 .loader::before {
   content: "";
   position: absolute;
@@ -166,34 +252,38 @@
     transform: translateX(-50%) rotate(360deg);
   }
 }
+
 @keyframes move {
   0% {
     transform: rotate(10deg);
   }
+
   100% {
     transform: rotate(-10deg);
   }
 }
-/* END LOADING */
 
-/* SCROLBAR */
+/* ─── SCROLLBAR ───────────────────────────────────────────── */
+
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--muted-foreground) var(--accent); /* thumb and track */
+  scrollbar-color: var(--muted-foreground) var(--secondary);
 }
 
-/* For WebKit (Chrome, Edge, Safari) */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #1f1f1f;
+  background: var(--secondary);
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #737373;
-  border-radius: 9999px;
+  background-color: var(--muted-foreground);
+  border-radius: 0;
 }
-/* END SCROLBAR */
+
+/* ─── VIEW TRANSITION ─────────────────────────────────────── */
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -201,7 +291,6 @@
   mix-blend-mode: normal;
 }
 
-/* Layering saat theme transition aktif */
 html[data-theme-transition="true"]::view-transition-old(root) {
   z-index: 1;
 }
@@ -215,6 +304,7 @@ html[data-theme-transition="true"]::view-transition-new(root) {
   from {
     clip-path: circle(0px at var(--vt-x) var(--vt-y));
   }
+
   to {
     clip-path: circle(var(--vt-radius, 150%) at var(--vt-x) var(--vt-y));
   }
