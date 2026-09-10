@@ -33,13 +33,13 @@ export function RunHistoryDialog({
   const getTypeBadge = (type: string) => {
     switch (type) {
       case "RETRANSLATE":
-        return "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20";
+        return "bg-accent-yellow text-foreground border-2 border-border";
       case "RETRY":
-        return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
+        return "bg-accent-coral text-white border-2 border-border";
       case "RESUME":
-        return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
+        return "bg-primary text-primary-foreground border-2 border-border";
       default:
-        return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
+        return "bg-accent text-accent-foreground border-2 border-border";
     }
   };
 
@@ -47,26 +47,26 @@ export function RunHistoryDialog({
     switch (status) {
       case "COMPLETED":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-accent-foreground dark:text-accent">
             <CheckCircle2 className="h-3.5 w-3.5" /> Completed
           </span>
         );
       case "RUNNING":
       case "QUEUED":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-primary">
             <Clock className="h-3.5 w-3.5 animate-spin" /> {status}
           </span>
         );
       case "FAILED":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-destructive">
             <AlertCircle className="h-3.5 w-3.5" /> Failed
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-muted-foreground">
             {status}
           </span>
         );
@@ -75,17 +75,17 @@ export function RunHistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-full p-6 space-y-4 bg-card border border-border rounded-2xl shadow-xl">
+      <DialogContent className="max-w-2xl w-full p-6 space-y-4 bg-card border-2 border-border rounded-none shadow-hard-xl">
         <DialogHeader className="space-y-1 text-left">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <History className="h-5 w-5" />
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 bg-foreground text-background border-2 border-border shadow-hard">
+              <History className="h-4 w-4 text-background" />
             </div>
-            <DialogTitle className="text-lg font-bold text-foreground">
+            <DialogTitle className="text-base font-bold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
               Translation Run History
             </DialogTitle>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="font-mono text-xs text-muted-foreground">
             Audit trail of initial, retry, and re-translation executions for
             this project.
           </p>
@@ -93,23 +93,23 @@ export function RunHistoryDialog({
 
         <div className="max-h-[60vh] overflow-y-auto space-y-3 pr-1">
           {isLoading ? (
-            <div className="py-8 text-center text-xs text-muted-foreground">
+            <div className="py-8 text-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
               Loading run history...
             </div>
           ) : runs.length === 0 ? (
-            <div className="py-8 text-center text-xs text-muted-foreground">
+            <div className="py-8 text-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
               No translation runs recorded yet.
             </div>
           ) : (
             runs.map((run, idx) => (
               <div
                 key={run.id}
-                className="p-4 rounded-xl border border-border bg-secondary/20 hover:bg-secondary/30 transition-colors space-y-2.5"
+                className="p-4 border-2 border-border bg-card shadow-hard space-y-2.5"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-md font-semibold border ${getTypeBadge(
+                      className={`text-xs px-2 py-0.5 font-mono font-bold uppercase ${getTypeBadge(
                         run.type,
                       )}`}
                     >
@@ -117,12 +117,12 @@ export function RunHistoryDialog({
                     </span>
                     {getStatusBadge(run.status)}
                   </div>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="font-mono text-[11px] text-muted-foreground">
                     {new Date(run.created_at).toLocaleString()}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-muted-foreground pt-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono text-muted-foreground pt-1 border-t border-border">
                   <div className="flex items-center gap-1.5">
                     <Cpu className="h-3.5 w-3.5 text-primary" />
                     <span className="truncate">
@@ -137,14 +137,14 @@ export function RunHistoryDialog({
                         : "All Chapters"}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono">
+                  <div className="text-[11px] font-mono font-bold text-foreground">
                     {run.input_tokens.toLocaleString()} in /{" "}
                     {run.output_tokens.toLocaleString()} out
                   </div>
                 </div>
 
                 {run.custom_instructions && (
-                  <div className="text-[11px] text-muted-foreground italic bg-background/50 p-2 rounded-lg border border-border/40">
+                  <div className="font-mono text-[11px] text-foreground bg-secondary/40 p-2 border border-border">
                     &quot;{run.custom_instructions}&quot;
                   </div>
                 )}
@@ -153,13 +153,13 @@ export function RunHistoryDialog({
           )}
         </div>
 
-        <div className="flex justify-end pt-2 border-t border-border/50">
+        <div className="flex justify-end pt-2 border-t-2 border-border">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="text-xs"
+            className="text-xs font-mono font-bold uppercase border-2 border-border"
           >
             Close
           </Button>

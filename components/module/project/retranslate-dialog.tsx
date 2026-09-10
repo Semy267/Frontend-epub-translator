@@ -64,39 +64,39 @@ export function RetranslateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md w-full p-6 space-y-5 bg-card border border-border rounded-2xl shadow-xl">
+      <DialogContent className="max-w-md w-full p-6 space-y-5 bg-card border-2 border-border rounded-none shadow-hard-xl">
         <DialogHeader className="space-y-1 text-left">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <RefreshCw className="h-5 w-5" />
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 bg-primary text-primary-foreground border-2 border-border shadow-hard">
+              <RefreshCw className="h-4 w-4" />
             </div>
-            <DialogTitle className="text-lg font-bold text-foreground">
+            <DialogTitle className="text-base font-bold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
               Re-translate {selectedChapters.length} Chapter
               {selectedChapters.length > 1 ? "s" : ""}
             </DialogTitle>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="font-mono text-xs text-muted-foreground">
             Generate a fresh translation for selected chapters using the current
             model configuration.
           </p>
         </DialogHeader>
 
         {/* Selected chapters preview pill list */}
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="space-y-1.5">
+          <span className="font-mono text-xs font-bold text-foreground uppercase tracking-wider">
             Target Chapters
           </span>
-          <div className="max-h-32 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-secondary/30 border border-border/60">
+          <div className="max-h-32 overflow-y-auto space-y-1 p-2 bg-secondary/30 border-2 border-border font-mono text-xs">
             {selectedChapters.map((ch) => (
               <div
                 key={ch.id}
-                className="flex items-center gap-2 text-xs text-foreground py-0.5"
+                className="flex items-center gap-2 text-foreground py-0.5"
               >
                 <BookOpen className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span className="font-mono text-muted-foreground text-[11px]">
+                <span className="text-muted-foreground font-bold">
                   #{ch.order + 1}
                 </span>
-                <span className="truncate font-medium">
+                <span className="truncate font-semibold">
                   {ch.title || `Chapter ${ch.order + 1}`}
                 </span>
               </div>
@@ -105,8 +105,8 @@ export function RetranslateDialog({
         </div>
 
         {/* Notice of non-destructive history */}
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 p-3 bg-accent/15 border-2 border-border text-foreground font-mono text-xs">
+          <AlertCircle className="h-4 w-4 shrink-0 text-accent-foreground mt-0.5" />
           <span>
             Previous translations will remain safely preserved in chapter
             revision history.
@@ -114,58 +114,58 @@ export function RetranslateDialog({
         </div>
 
         {/* Translation Options */}
-        <div className="space-y-3 pt-1 border-t border-border/50">
-          <label className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-secondary/40 cursor-pointer transition-colors">
+        <div className="space-y-2.5 pt-2 border-t-2 border-border">
+          <label className="flex items-start gap-3 p-2 border-2 border-border bg-card hover:bg-secondary cursor-pointer transition-colors shadow-hard">
             <input
               type="checkbox"
               checked={ignoreTm}
               onChange={(e) => setIgnoreTm(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary accent-primary"
+              className="mt-0.5 h-4 w-4 rounded-none border-2 border-border text-primary accent-primary"
             />
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <span className="font-mono text-xs font-bold uppercase text-foreground flex items-center gap-1.5">
                 Ignore Translation Memory
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/20 text-primary font-mono">
-                  Recommended
+                <span className="text-[10px] px-1.5 py-0.2 bg-accent-yellow text-foreground border border-border font-mono">
+                  REC
                 </span>
               </span>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="font-mono text-[11px] text-muted-foreground">
                 Bypasses existing identical matches from previous runs to
                 produce a genuinely new translation.
               </p>
             </div>
           </label>
 
-          <label className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-secondary/40 cursor-pointer transition-colors">
+          <label className="flex items-start gap-3 p-2 border-2 border-border bg-card hover:bg-secondary cursor-pointer transition-colors shadow-hard">
             <input
               type="checkbox"
               checked={useGlossary}
               onChange={(e) => setUseGlossary(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary accent-primary"
+              className="mt-0.5 h-4 w-4 rounded-none border-2 border-border text-primary accent-primary"
             />
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-foreground">
+              <span className="font-mono text-xs font-bold uppercase text-foreground">
                 Use Project Glossary
               </span>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="font-mono text-[11px] text-muted-foreground">
                 Applies character names, terms, and custom glossary rules to the
                 prompt.
               </p>
             </div>
           </label>
 
-          <label className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-secondary/40 cursor-pointer transition-colors">
+          <label className="flex items-start gap-3 p-2 border-2 border-border bg-card hover:bg-secondary cursor-pointer transition-colors shadow-hard">
             <input
               type="checkbox"
               checked={usePreviousAsInput}
               onChange={(e) => setUsePreviousAsInput(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary accent-primary"
+              className="mt-0.5 h-4 w-4 rounded-none border-2 border-border text-primary accent-primary"
             />
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-foreground">
+              <span className="font-mono text-xs font-bold uppercase text-foreground">
                 Use Previous Result as Reference
               </span>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="font-mono text-[11px] text-muted-foreground">
                 Instructs the model to refine and improve upon the existing
                 chapter translation.
               </p>
@@ -175,7 +175,7 @@ export function RetranslateDialog({
 
         {/* Custom prompt instructions */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
+          <label className="font-mono text-xs font-bold uppercase text-foreground flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             Specific Translation Instructions (Optional)
           </label>
@@ -184,28 +184,29 @@ export function RetranslateDialog({
             onChange={(e) => setCustomInstructions(e.target.value)}
             placeholder="e.g., Translate with more natural Indonesian dialogue and formal narrative tone."
             rows={2}
-            className="w-full text-xs p-2.5 rounded-xl border border-border bg-secondary/20 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+            className="w-full font-mono text-xs p-2.5 border-2 border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none resize-none shadow-hard rounded-none"
           />
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t-2 border-border">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-            className="text-xs"
+            className="text-xs font-mono font-bold uppercase border-2 border-border"
           >
             Cancel
           </Button>
           <Button
             type="button"
             size="sm"
+            variant="lime"
             onClick={handleConfirm}
             disabled={isPending || selectedChapters.length === 0}
-            className="text-xs gap-1.5"
+            className="text-xs font-mono font-bold uppercase gap-1.5 border-2 border-border shadow-hard"
           >
             {isPending ? (
               <>

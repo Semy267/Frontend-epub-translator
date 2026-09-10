@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookPlus } from "lucide-react";
+import { ArrowLeft, BookPlus, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Textarea from "@/components/ui/textarea";
 import { projectService } from "@/services/projectService";
+import { DemoBanner } from "@/components/shared/demo-banner";
 import { toast } from "sonner";
 
 export default function NewProjectPage() {
@@ -49,120 +50,139 @@ export default function NewProjectPage() {
   };
 
   return (
-    <div className="container max-w-2xl py-8 pt-20 space-y-6">
-      <div>
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-3 transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to projects
-        </Link>
-        <div className="flex items-center gap-2.5">
-          <BookPlus className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">
-            Create Translation Project
-          </h1>
-        </div>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-2xl border border-border bg-card p-6 space-y-5"
-      >
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">
-            Project Name <span className="text-rose-500">*</span>
-          </label>
-          <Input
-            placeholder="e.g. Harry Potter and the Sorcerer's Stone"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">
-            Description
-          </label>
-          <Textarea
-            placeholder="Optional project notes or summary..."
-            value={description}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-              setDescription(e.target.value)
-            }
-            rows={2}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">
-              Source Language
-            </label>
-            <Input
-              value={sourceLang}
-              onChange={(e) => setSourceLang(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">
-              Target Language
-            </label>
-            <Input
-              value={targetLang}
-              onChange={(e) => setTargetLang(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">
-            Translation Output Mode
-          </label>
-          <select
-            className="input w-full"
-            value={submitKind}
-            onChange={(e) => setSubmitKind(e.target.value)}
+    <div className="pt-16 min-h-screen">
+      <DemoBanner />
+      <div className="container max-w-2xl py-8 space-y-6">
+        <div>
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:underline mb-3 transition-colors"
           >
-            <option value="REPLACE">
-              Indonesian Only (Replace original text)
-            </option>
-            <option value="APPEND_TEXT">
-              Inline Dual Language (Append translated text)
-            </option>
-            <option value="APPEND_BLOCK">
-              Bilingual Paragraph (Original paragraph + Indonesian paragraph)
-            </option>
-          </select>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">
-            Custom Translation Instructions
-          </label>
-          <Textarea
-            placeholder="e.g. Translate naturally into literary Indonesian. Maintain character tone."
-            value={customInstructions}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-              setCustomInstructions(e.target.value)
-            }
-            rows={3}
-          />
-        </div>
-
-        <div className="pt-2 flex justify-end gap-3">
-          <Link href="/projects">
-            <Button type="button" variant="outline">
-              Cancel
-            </Button>
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Projects
           </Link>
-          <Button type="submit" disabled={loading}>
-            {loading ? "Creating..." : "Create & Next"}
-          </Button>
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 bg-foreground text-background border-2 border-border shadow-hard flex items-center justify-center shrink-0">
+              <BookPlus className="h-5 w-5 text-background" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
+              Create Translation Project
+            </h1>
+          </div>
         </div>
-      </form>
+
+        <form
+          onSubmit={handleSubmit}
+          className="border-2 border-border bg-card p-6 space-y-5 shadow-hard"
+        >
+          <div className="space-y-1.5">
+            <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+              Project Name <span className="text-accent-coral">*</span>
+            </label>
+            <Input
+              placeholder="e.g. Harry Potter and the Sorcerer's Stone"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+              Description
+            </label>
+            <Textarea
+              placeholder="Optional project notes or summary..."
+              value={description}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setDescription(e.target.value)
+              }
+              rows={2}
+              className="text-xs font-mono border-2 border-border rounded-none shadow-hard"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                Source Language
+              </label>
+              <Input
+                value={sourceLang}
+                onChange={(e) => setSourceLang(e.target.value)}
+                className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                Target Language
+              </label>
+              <Input
+                value={targetLang}
+                onChange={(e) => setTargetLang(e.target.value)}
+                className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+              Translation Output Mode
+            </label>
+            <select
+              className="input h-10 w-full font-mono text-xs border-2 border-border bg-input px-3 rounded-none shadow-hard"
+              value={submitKind}
+              onChange={(e) => setSubmitKind(e.target.value)}
+            >
+              <option value="REPLACE">
+                Target Language Only (Replace original text)
+              </option>
+              <option value="APPEND_TEXT">
+                Inline Dual Language (Append translated text)
+              </option>
+              <option value="APPEND_BLOCK">
+                Bilingual Paragraph (Original paragraph + Target paragraph)
+              </option>
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+              Custom Translation Instructions
+            </label>
+            <Textarea
+              placeholder="e.g. Translate naturally into literary Indonesian. Maintain character tone."
+              value={customInstructions}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setCustomInstructions(e.target.value)
+              }
+              rows={3}
+              className="text-xs font-mono border-2 border-border rounded-none shadow-hard"
+            />
+          </div>
+
+          <div className="pt-2 flex justify-end gap-3 font-mono">
+            <Button
+              asChild
+              type="button"
+              variant="outline"
+              className="text-xs font-bold uppercase border-2 border-border"
+            >
+              <Link href="/projects">Cancel</Link>
+            </Button>
+            <Button
+              type="submit"
+              disabled={loading}
+              variant="default"
+              className="text-xs font-bold uppercase gap-2 border-2 border-border shadow-hard"
+            >
+              {loading ? "Creating..." : "Create & Next"}{" "}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

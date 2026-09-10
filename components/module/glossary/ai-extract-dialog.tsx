@@ -8,7 +8,7 @@ import {
   X,
   User,
   BookMarked,
-  CheckCircle2,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,24 +78,25 @@ export function AIExtractDialog({
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        className="gap-1.5 text-xs text-primary border-primary/40 hover:bg-primary/10"
+        className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
       >
-        <Sparkles className="h-3.5 w-3.5" />
-        AI Auto-Extract
+        <Sparkles className="h-3.5 w-3.5 text-primary" />
+        AI Extract <ArrowRight className="h-3 w-3" />
       </Button>
 
       <CDialog
         open={open}
         onClose={() => setOpen(false)}
-        title="AI Glossary & Character Extraction"
+        title="AI GLOSSARY & CHARACTER EXTRACTION"
+        classNameTitle="font-mono text-sm font-bold uppercase tracking-tight"
       >
         <div className="space-y-5 pt-2 max-h-[75vh] overflow-y-auto custom-scrollbar pr-1">
-          <div className="p-4 rounded-xl border border-border bg-secondary/30 space-y-3">
+          <div className="p-4 border-2 border-border bg-card shadow-hard space-y-3">
             <div className="space-y-1">
-              <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">
+              <h4 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider">
                 Entity Miner Settings
               </h4>
-              <p className="text-xs text-muted-foreground">
+              <p className="font-mono text-xs text-muted-foreground">
                 The AI scans early chapters to discover characters, honorifics,
                 and recurring domain terminology with strict human verification.
               </p>
@@ -103,22 +104,23 @@ export function AIExtractDialog({
 
             <div className="flex items-center gap-3">
               <div className="w-48">
-                <label className="text-[11px] text-muted-foreground block mb-1">
+                <label className="font-mono text-[10px] uppercase font-bold text-muted-foreground block mb-1">
                   Sample Token Budget
                 </label>
                 <Input
                   type="number"
                   value={tokenBudget}
                   onChange={(e) => setTokenBudget(Number(e.target.value))}
-                  className="h-8 text-xs"
+                  className="h-9 text-xs font-mono border-2 border-border rounded-none shadow-hard"
                 />
               </div>
-              <div className="pt-5">
+              <div className="pt-5 font-mono">
                 <Button
                   size="sm"
+                  variant="default"
                   onClick={handleStartExtraction}
                   disabled={startMutation.isPending}
-                  className="gap-1.5 text-xs h-8"
+                  className="gap-1.5 text-xs font-bold uppercase h-9 border-2 border-border shadow-hard"
                 >
                   {startMutation.isPending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -133,53 +135,53 @@ export function AIExtractDialog({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-foreground">
-                Pending Candidate Terms ({candidates.length})
+              <h4 className="font-mono text-xs font-bold uppercase text-foreground">
+                Pending Candidate Terms [{candidates.length}]
               </h4>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => refetchCandidates()}
-                className="text-xs h-7 text-muted-foreground hover:text-foreground"
+                className="text-xs h-7 font-mono font-bold uppercase border-2 border-border"
               >
                 Refresh
               </Button>
             </div>
 
             {loadingCandidates ? (
-              <div className="py-8 flex justify-center">
+              <div className="py-8 flex justify-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
               </div>
             ) : candidates.length === 0 ? (
-              <div className="p-8 text-center rounded-xl border border-dashed border-border text-xs text-muted-foreground space-y-1">
+              <div className="p-8 text-center border-2 border-dashed border-border bg-card font-mono text-xs text-muted-foreground uppercase space-y-1">
                 <p>No pending candidates waiting for review.</p>
                 <p className="text-[11px] text-muted-foreground/80">
                   Click "Run Discovery" above to scan the book chapters.
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-border/60 border border-border rounded-xl overflow-hidden">
+              <div className="space-y-3">
                 {candidates.map((cand) => (
                   <div
                     key={cand.id}
-                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-secondary/20 transition-colors"
+                    className="p-3.5 border-2 border-border bg-card shadow-hard flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1 font-mono">
                       <div className="flex items-center gap-2">
                         {cand.term_type === "CHARACTER" ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 bg-accent-yellow text-foreground border border-border">
                             <User className="h-3 w-3" /> Character
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 bg-primary text-primary-foreground border border-border">
                             <BookMarked className="h-3 w-3" /> Term
                           </span>
                         )}
-                        <span className="font-semibold text-sm text-foreground">
+                        <span className="font-bold text-sm text-foreground">
                           {cand.source_term}
                         </span>
                         <span className="text-muted-foreground text-xs">→</span>
-                        <span className="text-sm font-medium text-primary">
+                        <span className="text-sm font-bold text-primary">
                           {cand.suggested_translation}
                         </span>
                       </div>
@@ -188,7 +190,7 @@ export function AIExtractDialog({
                           {cand.notes}
                         </p>
                       )}
-                      <div className="flex items-center gap-3 text-[11px] text-muted-foreground font-mono">
+                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                         <span>
                           Confidence: {Math.round(cand.confidence * 100)}%
                         </span>
@@ -197,21 +199,22 @@ export function AIExtractDialog({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 self-end sm:self-center">
+                    <div className="flex items-center gap-2 self-end sm:self-center font-mono">
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant="destructive"
                         onClick={() => handleReview(cand.id, "REJECT")}
                         disabled={reviewMutation.isPending}
-                        className="h-7 px-2.5 text-xs text-muted-foreground hover:text-rose-500 gap-1"
+                        className="h-8 px-2.5 text-xs font-bold uppercase gap-1 border-2 border-border shadow-hard"
                       >
                         <X className="h-3.5 w-3.5" /> Reject
                       </Button>
                       <Button
                         size="sm"
+                        variant="lime"
                         onClick={() => handleReview(cand.id, "ACCEPT")}
                         disabled={reviewMutation.isPending}
-                        className="h-7 px-2.5 text-xs gap-1"
+                        className="h-8 px-2.5 text-xs font-bold uppercase gap-1 border-2 border-border shadow-hard"
                       >
                         <Check className="h-3.5 w-3.5" /> Accept
                       </Button>

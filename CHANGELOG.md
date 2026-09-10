@@ -2,7 +2,7 @@
 
 all notable changes to this project will be documented in this file.
 
-# [1.5.0-wip] - 2026-09-10
+# [1.5.0] - 2026-09-10
 
 - (docs) - Added neo-brutalist full frontend redesign specification covering design tokens, landing page layout, and phased implementation plan.
 - (docs) - Completed Section 3 design spec covering all interior pages: Project List, Project Detail, Chunk Editor, Demo Banner, Settings, Glossary.
@@ -11,6 +11,10 @@ all notable changes to this project will be documented in this file.
 - (feat) - Phase 1 Design System: rewrote button.tsx with brutalist variants (no radius, 2px border, hard shadow lift effect) and added lime/yellow new variants.
 - (feat) - Phase 2 Landing Page: redesigned landing page `/` with 5 neo-brutalist sections, EPUB illustration, interactive bilingual preview, 6 alternating feature cards, and bottom CTA banner.
 - (feat) - Phase 2 Navbar & Dialogs: brutalist navbar with monospace uppercase links, hard-shadow role badges (lime superadmin, yellow guest), and brutalist login dialog & demo banner.
+- (feat) - Phase 3 Interior Pages: redesigned `/projects` (Project List) with flat 4-column stats strip, brutalist filter tabs, and new ProjectCard with shadow-hard lift effect.
+- (feat) - Phase 3 Interior Pages: redesigned `/projects/[id]` (Project Detail) with flat 3-column metadata strip, brutalist translation controls, 14px progress bar, token analytics, and table-style chapter list.
+- (feat) - Phase 3 Interior Pages: redesigned `/projects/[id]/chapters/[chapterId]` (Chunk Editor) with side-by-side editorial layout, revision audit dialog, and visual reader.
+- (feat) - Phase 3 Interior Pages: redesigned `/projects/[id]/settings`, `/projects/[id]/glossary`, and `/projects/new` with monospace labels, 2px solid borders, and brutalist tables.
 
 # [1.4.1] - 2026-09-08
 

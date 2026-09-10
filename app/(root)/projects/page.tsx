@@ -7,12 +7,9 @@ import {
   BookOpen,
   Loader2,
   Search,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  FileText,
   SlidersHorizontal,
   X,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,82 +61,83 @@ export default function ProjectsPage() {
   }, [projects, searchQuery, filterStatus]);
 
   return (
-    <div className="pt-16">
+    <div className="pt-16 min-h-screen">
       <DemoBanner />
-      <div className="container py-6 space-y-7">
+      <div className="container py-8 space-y-8">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                Translation Projects
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)] leading-none">
+                Translation
+                <br />
+                Projects
               </h1>
-              <span className="inline-flex items-center rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                {stats.total} Books
+              <span className="self-start px-2.5 py-1 text-xs font-mono font-bold uppercase bg-secondary text-foreground border-2 border-border shadow-hard">
+                [{stats.total} BOOKS]
               </span>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground max-w-lg">
               Manage, translate, and recompile your EPUB books with human-grade
-              AI.
+              AI and full format preservation.
             </p>
           </div>
-          <Link href="/projects/new">
-            <Button className="gap-2 shadow-sm">
-              <Plus className="h-4 w-4" /> New Translation
-            </Button>
-          </Link>
+          <Button asChild size="lg" className="gap-2 shadow-hard shrink-0">
+            <Link href="/projects/new">
+              <Plus className="h-4 w-4" /> New Translation{" "}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
 
-        {/* Stats Summary Cards (Glassmorphism) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs transition-all hover:bg-card/80">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Total Projects</span>
-              <BookOpen className="h-4 w-4 text-primary" />
-            </div>
-            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+        {/* Stats Strip (Flat 4 cols, separated by border-right) */}
+        <div className="grid grid-cols-2 md:grid-cols-4 border-y-2 border-border divide-y-2 md:divide-y-0 md:divide-x-2 divide-border py-2 bg-card/40">
+          <div className="p-4 sm:p-5 flex flex-col justify-between">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              ■ Total Projects
+            </span>
+            <p className="font-mono text-3xl sm:text-4xl font-extrabold text-foreground mt-2">
+              {stats.total}
+            </p>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs transition-all hover:bg-card/80">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Completed</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            </div>
-            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="p-4 sm:p-5 flex flex-col justify-between">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-accent-foreground dark:text-accent">
+              ■ Completed
+            </span>
+            <p className="font-mono text-3xl sm:text-4xl font-extrabold text-foreground mt-2">
               {stats.completed}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs transition-all hover:bg-card/80">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>In Progress</span>
-              <Clock className="h-4 w-4 text-blue-500 animate-pulse" />
-            </div>
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div className="p-4 sm:p-5 flex flex-col justify-between">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+              ◆ In Progress
+            </span>
+            <p className="font-mono text-3xl sm:text-4xl font-extrabold text-primary mt-2">
               {stats.active}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs transition-all hover:bg-card/80">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Ready / Draft</span>
-              <Sparkles className="h-4 w-4 text-amber-500" />
-            </div>
-            <p className="text-2xl font-bold text-foreground">
+          <div className="p-4 sm:p-5 flex flex-col justify-between">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              ○ Ready / Draft
+            </span>
+            <p className="font-mono text-3xl sm:text-4xl font-extrabold text-foreground mt-2">
               {stats.readyOrDraft}
             </p>
           </div>
         </div>
 
-        {/* Filter & Search Controls */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2 rounded-2xl border border-border/60 bg-card/40 backdrop-blur-md">
+        {/* Search & Filter Bar */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search book title, filename..."
-              className="pl-9 pr-8 h-9 text-xs bg-background/50 border-border/70"
+              placeholder="SEARCH BOOK TITLE, FILENAME..."
+              className="pl-9 pr-8 h-10 text-xs font-mono uppercase bg-background border-2 border-border shadow-hard rounded-none"
             />
             {searchQuery && (
               <button
@@ -152,22 +150,22 @@ export default function ProjectsPage() {
           </div>
 
           {/* Status Filter Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-secondary/50 rounded-xl">
+          <div className="inline-flex border-2 border-border shadow-hard bg-background divide-x-2 divide-border">
             {(
               [
-                { id: "ALL", label: "All" },
-                { id: "COMPLETED", label: "Completed" },
-                { id: "TRANSLATING", label: "Translating" },
-                { id: "DRAFT", label: "Draft" },
+                { id: "ALL", label: "ALL" },
+                { id: "COMPLETED", label: "COMPLETED" },
+                { id: "TRANSLATING", label: "TRANSLATING" },
+                { id: "DRAFT", label: "DRAFT" },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setFilterStatus(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                className={`px-4 py-2 text-xs font-mono font-bold uppercase transition-colors ${
                   filterStatus === tab.id
-                    ? "bg-card text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -180,41 +178,43 @@ export default function ProjectsPage() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-xs text-muted-foreground">Loading projects...</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              Loading Projects...
+            </p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-8 text-center text-destructive">
+          <div className="border-2 border-destructive bg-destructive/10 p-6 text-center text-destructive font-mono text-xs font-bold uppercase shadow-hard">
             Failed to load projects. Make sure backend service is running.
           </div>
         ) : !projects || projects.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border/80 bg-card/40 backdrop-blur-md p-14 text-center flex flex-col items-center justify-center gap-3">
-            <div className="h-14 w-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
+          <div className="border-2 border-dashed border-border p-14 text-center flex flex-col items-center justify-center gap-4 bg-card/40">
+            <div className="h-14 w-14 bg-foreground text-background border-2 border-border shadow-hard flex items-center justify-center">
               <BookOpen className="h-7 w-7" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground">
-              No projects yet
+            <h3 className="text-xl font-bold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
+              No Projects Found
             </h3>
             <p className="text-sm text-muted-foreground max-w-md">
               Create your first translation workspace and upload an EPUB file to
-              start translating into Indonesian with full format preservation.
+              start translating with complete XML structure preservation.
             </p>
-            <Link href="/projects/new" className="mt-2">
-              <Button className="gap-2">
+            <Button asChild size="lg" className="mt-2 gap-2 shadow-hard">
+              <Link href="/projects/new">
                 <Plus className="h-4 w-4" /> Start New Translation
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         ) : filteredProjects.length === 0 ? (
-          <div className="rounded-2xl border border-border/70 bg-card/40 backdrop-blur-md p-12 text-center flex flex-col items-center justify-center gap-2">
+          <div className="border-2 border-border bg-card p-12 text-center flex flex-col items-center justify-center gap-3 shadow-hard">
             <SlidersHorizontal className="h-6 w-6 text-muted-foreground mb-1" />
-            <p className="text-sm font-medium text-foreground">
-              No projects matching your search criteria
+            <p className="font-bold text-sm uppercase text-foreground">
+              No projects match query
             </p>
-            <p className="text-xs text-muted-foreground">
-              Try adjusting your search query or status filter.
+            <p className="font-mono text-xs text-muted-foreground">
+              Try adjusting your search keywords or active status filter.
             </p>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => {
                 setSearchQuery("");

@@ -11,13 +11,14 @@ import {
   Send,
   Database,
   Lock,
-  Server,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Textarea from "@/components/ui/textarea";
 import { CSwitch } from "@/components/shared/custome/c-switcher";
 import { projectService } from "@/services/projectService";
+import { DemoBanner } from "@/components/shared/demo-banner";
 import { toast } from "sonner";
 
 export default function ProjectSettingsPage({
@@ -137,283 +138,309 @@ export default function ProjectSettingsPage({
 
   if (isLoading) {
     return (
-      <div className="container py-20 text-center text-muted-foreground text-sm">
-        Loading settings...
+      <div className="container py-24 flex flex-col items-center justify-center gap-3">
+        <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          Loading Settings...
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container max-w-2xl py-8 pt-20 space-y-6">
-      <div>
-        <Link
-          href={`/projects/${resolvedParams.id}`}
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-3 transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to project
-        </Link>
-        <div className="flex items-center gap-2.5">
-          <Settings className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">
-            Translation & Engine Settings
-          </h1>
+    <div className="pt-16 min-h-screen">
+      <DemoBanner />
+      <div className="container max-w-2xl py-8 space-y-6">
+        <div>
+          <Link
+            href={`/projects/${resolvedParams.id}`}
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:underline mb-3 transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Project
+          </Link>
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 bg-foreground text-background border-2 border-border shadow-hard flex items-center justify-center shrink-0">
+              <Settings className="h-5 w-5 text-background" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
+              Project Settings
+            </h1>
+          </div>
         </div>
-      </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
-        {/* Basic Settings */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-xs">
-          <h3 className="font-semibold text-sm text-foreground uppercase tracking-wider">
-            Project Information
-          </h3>
+        <form onSubmit={handleSave} className="space-y-6">
+          {/* Section 1: Project Info */}
+          <div className="border-2 border-border bg-card p-6 space-y-4 shadow-hard">
+            <h3 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider">
+              [01] Project Information
+            </h3>
 
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-foreground">
-              Project Name
-            </label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            <div className="space-y-1.5">
+              <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                Project Name
+              </label>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                Description
+              </label>
+              <Textarea
+                value={description}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  setDescription(e.target.value)
+                }
+                rows={2}
+                className="text-xs font-mono border-2 border-border rounded-none shadow-hard"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                  Source Language
+                </label>
+                <Input
+                  value={sourceLang}
+                  onChange={(e) => setSourceLang(e.target.value)}
+                  className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                  Target Language
+                </label>
+                <Input
+                  value={targetLang}
+                  onChange={(e) => setTargetLang(e.target.value)}
+                  className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                Translation Output Mode
+              </label>
+              <select
+                className="input h-10 w-full font-mono text-xs border-2 border-border bg-input px-3 rounded-none shadow-hard"
+                value={submitKind}
+                onChange={(e) => setSubmitKind(e.target.value)}
+              >
+                <option value="REPLACE">
+                  TARGET LANGUAGE ONLY (Replace Original Text)
+                </option>
+                <option value="APPEND_TEXT">
+                  INLINE DUAL LANGUAGE (Append Translated Text)
+                </option>
+                <option value="APPEND_BLOCK">
+                  BILINGUAL PARAGRAPH (Original + Target Paragraph)
+                </option>
+              </select>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-foreground">
-              Description
+          {/* Section 2: AI Provider & BYOK */}
+          <div className="border-2 border-border bg-card p-6 space-y-4 shadow-hard">
+            <div className="flex items-center gap-2">
+              <Bot className="h-4 w-4 text-primary" />
+              <h3 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider">
+                [02] AI Provider & BYOK Credentials
+              </h3>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                LLM Provider
+              </label>
+              <select
+                className="input h-10 w-full font-mono text-xs border-2 border-border bg-input px-3 rounded-none shadow-hard"
+                value={llmProvider}
+                onChange={(e) => handleProviderChange(e.target.value)}
+              >
+                <option value="gemini">Google Gemini (Default)</option>
+                <option value="openai">
+                  OpenAI (GPT-4o / GPT-4o-mini / o3-mini)
+                </option>
+                <option value="anthropic">
+                  Anthropic Claude (3.5 Sonnet / Haiku)
+                </option>
+                <option value="deepseek">DeepSeek (V3 / R1)</option>
+                <option value="ollama">Ollama (100% Local & Free)</option>
+                <option value="vllm">
+                  vLLM (Local High-Throughput Inference)
+                </option>
+                <option value="qwen_nvidia">NVIDIA NIM (Qwen 72B)</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                  Model Name
+                </label>
+                <Input
+                  value={llmModel}
+                  onChange={(e) => setLlmModel(e.target.value)}
+                  placeholder="e.g. gpt-4o-mini, qwen2.5:7b"
+                  className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                  Custom Base URL
+                </label>
+                <Input
+                  value={customApiBase}
+                  onChange={(e) => setCustomApiBase(e.target.value)}
+                  placeholder="Leave blank for cloud defaults"
+                  className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center justify-between">
+                <label className="font-mono text-[11px] font-bold uppercase text-foreground flex items-center gap-1">
+                  <Lock className="h-3.5 w-3.5 text-primary" /> Custom API Key
+                  (BYOK)
+                </label>
+                {project?.has_custom_api_key && (
+                  <span className="font-mono text-[10px] text-accent-foreground dark:text-accent font-bold">
+                    Encrypted: {project.masked_api_key}
+                  </span>
+                )}
+              </div>
+              <Input
+                type="password"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                placeholder={
+                  project?.has_custom_api_key
+                    ? "Enter new key to overwrite encrypted key..."
+                    : "Enter provider API key (Encrypted with Fernet)..."
+                }
+                className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+              />
+              <p className="font-mono text-[10px] text-muted-foreground">
+                Keys are encrypted symmetrically at rest and never leak into
+                logs or task arguments.
+              </p>
+            </div>
+          </div>
+
+          {/* Section 3: Telegram Notifications */}
+          <div className="border-2 border-border bg-card p-6 space-y-4 shadow-hard">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Send className="h-4 w-4 text-primary" />
+                <div>
+                  <h3 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider">
+                    [03] Telegram Notifications
+                  </h3>
+                  <p className="font-mono text-xs text-muted-foreground">
+                    Receive job completion and error alerts directly in
+                    Telegram.
+                  </p>
+                </div>
+              </div>
+              <CSwitch
+                checked={telegramEnabled}
+                onChange={(v) => setTelegramEnabled(v)}
+              />
+            </div>
+
+            {telegramEnabled && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t-2 border-border">
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                    Bot Token
+                  </label>
+                  <Input
+                    value={telegramBotToken}
+                    onChange={(e) => setTelegramBotToken(e.target.value)}
+                    placeholder="e.g. 123456:ABC-DEF1234..."
+                    className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[11px] font-bold uppercase text-foreground">
+                    Chat ID
+                  </label>
+                  <Input
+                    value={telegramChatId}
+                    onChange={(e) => setTelegramChatId(e.target.value)}
+                    placeholder="e.g. 987654321"
+                    className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Section 4: Global TM */}
+          <div className="border-2 border-border bg-card p-6 space-y-4 shadow-hard">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Database className="h-4 w-4 text-primary" />
+                <div>
+                  <h3 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider">
+                    [04] Global Translation Memory
+                  </h3>
+                  <p className="font-mono text-xs text-muted-foreground">
+                    Share and recall verified segments across all projects.
+                  </p>
+                </div>
+              </div>
+              <CSwitch
+                checked={globalTmEnabled}
+                onChange={(v) => setGlobalTmEnabled(v)}
+              />
+            </div>
+          </div>
+
+          {/* Section 5: Custom Style Instructions */}
+          <div className="border-2 border-border bg-card p-6 space-y-3 shadow-hard">
+            <label className="font-mono text-xs font-bold text-foreground uppercase tracking-wider block">
+              [05] Custom Style & Tone Instructions
             </label>
             <Textarea
-              value={description}
+              value={customInstructions}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                setDescription(e.target.value)
+                setCustomInstructions(e.target.value)
               }
-              rows={2}
+              rows={3}
+              placeholder="e.g. Gunakan gaya bahasa novel fantasi yang santai, terjemahkan kata ganti sesuai hierarki..."
+              className="text-xs font-mono border-2 border-border rounded-none shadow-hard"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-foreground">
-                Source Language
-              </label>
-              <Input
-                value={sourceLang}
-                onChange={(e) => setSourceLang(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-foreground">
-                Target Language
-              </label>
-              <Input
-                value={targetLang}
-                onChange={(e) => setTargetLang(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-foreground">
-              Translation Output Mode
-            </label>
-            <select
-              className="input w-full"
-              value={submitKind}
-              onChange={(e) => setSubmitKind(e.target.value)}
+          {/* Buttons */}
+          <div className="pt-2 flex justify-end gap-3 font-mono">
+            <Button
+              asChild
+              type="button"
+              variant="outline"
+              className="text-xs font-bold uppercase border-2 border-border"
             >
-              <option value="REPLACE">
-                Target Language Only (Replace original text)
-              </option>
-              <option value="APPEND_TEXT">
-                Inline Dual Language (Append translated text)
-              </option>
-              <option value="APPEND_BLOCK">
-                Bilingual Paragraph (Original paragraph + Target paragraph)
-              </option>
-            </select>
-          </div>
-        </div>
-
-        {/* AI Model & BYOK Provider */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-primary" />
-            <h3 className="font-semibold text-sm text-foreground uppercase tracking-wider">
-              AI Provider & BYOK Credentials
-            </h3>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-foreground">
-              LLM Provider
-            </label>
-            <select
-              className="input w-full"
-              value={llmProvider}
-              onChange={(e) => handleProviderChange(e.target.value)}
-            >
-              <option value="gemini">Google Gemini (Default)</option>
-              <option value="openai">
-                OpenAI (GPT-4o / GPT-4o-mini / o3-mini)
-              </option>
-              <option value="anthropic">
-                Anthropic Claude (3.5 Sonnet / Haiku)
-              </option>
-              <option value="deepseek">DeepSeek (V3 / R1)</option>
-              <option value="ollama">Ollama (100% Local & Free)</option>
-              <option value="vllm">
-                vLLM (Local High-Throughput Inference)
-              </option>
-              <option value="qwen_nvidia">NVIDIA NIM (Qwen 72B)</option>
-            </select>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-foreground">
-                Model Name
-              </label>
-              <Input
-                value={llmModel}
-                onChange={(e) => setLlmModel(e.target.value)}
-                placeholder="e.g. gpt-4o-mini, qwen2.5:7b"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-foreground">
-                Custom Endpoint / Base URL
-              </label>
-              <Input
-                value={customApiBase}
-                onChange={(e) => setCustomApiBase(e.target.value)}
-                placeholder="Leave blank for cloud defaults"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-foreground flex items-center gap-1">
-                <Lock className="h-3.5 w-3.5 text-primary" /> Custom API Key
-                (BYOK)
-              </label>
-              {project?.has_custom_api_key && (
-                <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
-                  Encrypted: {project.masked_api_key}
-                </span>
-              )}
-            </div>
-            <Input
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder={
-                project?.has_custom_api_key
-                  ? "Enter new key to overwrite encrypted key..."
-                  : "Enter provider API key (Encrypted with Fernet)..."
-              }
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Keys are encrypted symmetrically at rest and never leak into logs
-              or task arguments.
-            </p>
-          </div>
-        </div>
-
-        {/* Telegram Notifications */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Send className="h-5 w-5 text-sky-500" />
-              <div>
-                <h3 className="font-semibold text-sm text-foreground uppercase tracking-wider">
-                  Telegram Notifications
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Receive job completion and error alerts directly in Telegram.
-                </p>
-              </div>
-            </div>
-            <CSwitch
-              checked={telegramEnabled}
-              onChange={(v) => setTelegramEnabled(v)}
-            />
-          </div>
-
-          {telegramEnabled && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-foreground">
-                  Bot Token
-                </label>
-                <Input
-                  value={telegramBotToken}
-                  onChange={(e) => setTelegramBotToken(e.target.value)}
-                  placeholder="e.g. 123456:ABC-DEF1234..."
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-foreground">
-                  Chat ID
-                </label>
-                <Input
-                  value={telegramChatId}
-                  onChange={(e) => setTelegramChatId(e.target.value)}
-                  placeholder="e.g. 987654321"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Global Translation Memory & Sharing */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Database className="h-5 w-5 text-purple-500" />
-              <div>
-                <h3 className="font-semibold text-sm text-foreground uppercase tracking-wider">
-                  Global Translation Memory
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Allow this project to read and contribute verified segments to
-                  the global cross-project TM.
-                </p>
-              </div>
-            </div>
-            <CSwitch
-              checked={globalTmEnabled}
-              onChange={(v) => setGlobalTmEnabled(v)}
-            />
-          </div>
-        </div>
-
-        {/* Custom Instructions */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-3 shadow-xs">
-          <label className="text-xs font-semibold text-foreground uppercase tracking-wider block">
-            Custom Style & Tone Instructions
-          </label>
-          <Textarea
-            value={customInstructions}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-              setCustomInstructions(e.target.value)
-            }
-            rows={3}
-            placeholder="e.g. Gunakan gaya bahasa novel fantasi yang santai, terjemahkan kata ganti sesuai hierarki..."
-          />
-        </div>
-
-        <div className="pt-2 flex justify-end gap-3">
-          <Link href={`/projects/${resolvedParams.id}`}>
-            <Button type="button" variant="outline">
-              Cancel
+              <Link href={`/projects/${resolvedParams.id}`}>Cancel</Link>
             </Button>
-          </Link>
-          <Button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Save All Settings"}
-          </Button>
-        </div>
-      </form>
+            <Button
+              type="submit"
+              disabled={saving}
+              variant="default"
+              className="text-xs font-bold uppercase gap-2 border-2 border-border shadow-hard"
+            >
+              {saving ? "Saving..." : "Save Settings ->"}
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

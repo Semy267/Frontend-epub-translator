@@ -14,7 +14,7 @@ import {
   RotateCcw,
   CheckSquare,
   Square,
-  Filter,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RetranslateDialog } from "./retranslate-dialog";
@@ -114,31 +114,31 @@ export function ChapterList({
     switch (status) {
       case "COMPLETED":
         return (
-          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-accent text-accent-foreground border-2 border-border">
             <CheckCircle2 className="h-3 w-3" /> Completed
           </span>
         );
       case "FAILED":
         return (
-          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-destructive text-destructive-foreground border-2 border-border">
             <XCircle className="h-3 w-3" /> Failed
           </span>
         );
       case "REFUSED":
         return (
-          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-accent-coral text-white border-2 border-border">
             <AlertTriangle className="h-3 w-3" /> Refused
           </span>
         );
       case "TRANSLATING":
         return (
-          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-primary text-primary-foreground border-2 border-border">
             <Loader2 className="h-3 w-3 animate-spin" /> Translating
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-secondary text-muted-foreground border border-border">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-secondary text-muted-foreground border-2 border-border">
             <Clock className="h-3 w-3" /> Pending
           </span>
         );
@@ -146,18 +146,19 @@ export function ChapterList({
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-xs">
+    <div className="border-2 border-border bg-card p-6 space-y-5 shadow-hard">
       {/* Header with Title and Global Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-foreground text-lg flex items-center gap-2">
+          <h3 className="font-extrabold text-foreground text-xl uppercase tracking-tight flex items-center gap-2 font-[family-name:var(--font-space-grotesk)]">
             Book Chapters
-            <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground font-mono font-normal">
-              {chapters.length}
+            <span className="text-xs px-2 py-0.5 bg-secondary text-foreground border-2 border-border font-mono font-bold">
+              [{chapters.length}]
             </span>
           </h3>
-          <p className="text-xs text-muted-foreground">
-            Select chapters for targeted re-translation or preview content.
+          <p className="text-xs text-muted-foreground font-mono mt-1">
+            Select chapters for targeted re-translation or preview content
+            chunk-by-chunk.
           </p>
         </div>
 
@@ -165,10 +166,10 @@ export function ChapterList({
           {failedChapters.length > 0 && (
             <Button
               size="sm"
-              variant="outline"
+              variant="destructive"
               onClick={handleRetryFailed}
               disabled={retryingFailed}
-              className="gap-1.5 text-xs text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/10"
+              className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {retryingFailed
@@ -181,7 +182,7 @@ export function ChapterList({
             size="sm"
             variant="outline"
             onClick={() => setIsHistoryOpen(true)}
-            className="gap-1.5 text-xs"
+            className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
           >
             <History className="h-3.5 w-3.5" /> Runs History
           </Button>
@@ -189,13 +190,13 @@ export function ChapterList({
       </div>
 
       {/* Filter Tabs & Master Checkbox Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-border/50">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t-2 border-border">
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            variant="ghost"
+            variant="outline"
             onClick={toggleSelectAll}
-            className="h-8 px-2.5 text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+            className="h-8 px-2.5 text-xs font-mono font-bold uppercase gap-1.5 border-2 border-border"
           >
             {allFilteredSelected ? (
               <CheckSquare className="h-4 w-4 text-primary" />
@@ -206,156 +207,152 @@ export function ChapterList({
           </Button>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-secondary/30 border border-border/40 text-xs">
-          <Filter className="h-3.5 w-3.5 text-muted-foreground ml-1.5" />
-          <button
-            type="button"
-            onClick={() => setFilterTab("ALL")}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
-              filterTab === "ALL"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            All ({chapters.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab("COMPLETED")}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
-              filterTab === "COMPLETED"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Completed ({chapters.filter((c) => c.status === "COMPLETED").length}
-            )
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab("FAILED")}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
-              filterTab === "FAILED"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Failed / Refused ({failedChapters.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab("PENDING")}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
-              filterTab === "PENDING"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Pending (
-            {
-              chapters.filter(
-                (c) => c.status === "PENDING" || c.status === "TRANSLATING",
-              ).length
-            }
-            )
-          </button>
+        <div className="inline-flex border-2 border-border shadow-hard bg-background divide-x-2 divide-border">
+          {(
+            [
+              { id: "ALL", label: `ALL (${chapters.length})` },
+              {
+                id: "COMPLETED",
+                label: `COMPLETED (${chapters.filter((c) => c.status === "COMPLETED").length})`,
+              },
+              {
+                id: "FAILED",
+                label: `FAILED (${failedChapters.length})`,
+              },
+              {
+                id: "PENDING",
+                label: `PENDING (${
+                  chapters.filter(
+                    (c) => c.status === "PENDING" || c.status === "TRANSLATING",
+                  ).length
+                })`,
+              },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilterTab(tab.id)}
+              className={`px-3 py-1.5 text-xs font-mono font-bold uppercase transition-colors ${
+                filterTab === tab.id
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Chapters list */}
+      {/* Chapters Table */}
       {!filteredChapters || filteredChapters.length === 0 ? (
-        <p className="text-xs text-muted-foreground py-8 text-center">
+        <div className="border-2 border-dashed border-border py-12 text-center font-mono text-xs text-muted-foreground uppercase tracking-widest">
           No chapters match the selected filter.
-        </p>
+        </div>
       ) : (
-        <div className="divide-y divide-border/50 border border-border rounded-xl overflow-hidden">
-          {filteredChapters.map((ch) => {
-            const isSelected = selectedIds.has(ch.id);
-            return (
-              <div
-                key={ch.id}
-                onClick={() => toggleChapter(ch.id)}
-                className={`p-3.5 flex items-center justify-between cursor-pointer transition-colors ${
-                  isSelected
-                    ? "bg-primary/5 hover:bg-primary/10"
-                    : "hover:bg-secondary/20"
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0 pr-4">
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={() => {}} // handled by row click
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary accent-primary shrink-0"
-                  />
-                  <span className="text-xs font-mono text-muted-foreground w-7 shrink-0">
-                    #{ch.order + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-medium text-sm text-foreground truncate">
-                      {ch.title || `Chapter ${ch.order + 1}`}
-                    </p>
-                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
-                      <span className="truncate font-mono">
-                        {ch.source_identifier}
-                      </span>
-                      {ch.output_tokens ? (
-                        <>
-                          <span>•</span>
-                          <span>
-                            {ch.output_tokens.toLocaleString()} tokens
-                          </span>
-                        </>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="flex items-center gap-3 shrink-0"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {renderStatusBadge(ch.status || "PENDING")}
-                  <Link href={`/projects/${projectId}/chapters/${ch.id}`}>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="gap-1.5 text-xs h-8 px-2.5 text-muted-foreground hover:text-foreground"
+        <div className="border-2 border-border overflow-x-auto shadow-hard">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-foreground text-background font-mono text-xs font-bold uppercase tracking-wider divide-x divide-background/20">
+                <th className="w-12 py-2.5 px-3 text-center">CB</th>
+                <th className="w-16 py-2.5 px-3">#</th>
+                <th className="py-2.5 px-4">Title</th>
+                <th className="w-40 py-2.5 px-4">Status</th>
+                <th className="w-28 py-2.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y-2 divide-border bg-card font-mono text-xs">
+              {filteredChapters.map((ch) => {
+                const isSelected = selectedIds.has(ch.id);
+                return (
+                  <tr
+                    key={ch.id}
+                    onClick={() => toggleChapter(ch.id)}
+                    className={`cursor-pointer transition-colors divide-x-2 divide-border ${
+                      isSelected
+                        ? "bg-accent-yellow/15 hover:bg-accent-yellow/25"
+                        : "hover:bg-secondary/40"
+                    }`}
+                  >
+                    <td className="py-3 px-3 text-center">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => {}}
+                        className="h-4 w-4 rounded-none border-2 border-border accent-primary cursor-pointer"
+                      />
+                    </td>
+                    <td className="py-3 px-3 font-bold text-muted-foreground">
+                      #{String(ch.order + 1).padStart(2, "0")}
+                    </td>
+                    <td className="py-3 px-4">
+                      <p className="font-bold text-sm text-foreground uppercase tracking-tight font-[family-name:var(--font-space-grotesk)]">
+                        {ch.title || `Chapter ${ch.order + 1}`}
+                      </p>
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5 font-mono">
+                        <span className="truncate">{ch.source_identifier}</span>
+                        {ch.output_tokens ? (
+                          <>
+                            <span>•</span>
+                            <span>
+                              {ch.output_tokens.toLocaleString()} tokens
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      {renderStatusBadge(ch.status || "PENDING")}
+                    </td>
+                    <td
+                      className="py-3 px-4 text-right"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Eye className="h-3.5 w-3.5" /> Preview
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="h-8 px-2.5 text-xs font-mono font-bold uppercase gap-1 border-2 border-border"
+                      >
+                        <Link href={`/projects/${projectId}/chapters/${ch.id}`}>
+                          View <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {/* Floating / Sticky Selected Actions Bar */}
+      {/* Floating Selected Actions Bar */}
       {selectedChapters.length > 0 && (
-        <div className="sticky bottom-4 z-20 flex items-center justify-between p-3.5 rounded-2xl bg-card/95 backdrop-blur-md border border-primary/30 shadow-2xl animate-in slide-in-from-bottom-2 duration-200">
-          <div className="flex items-center gap-2 pl-2">
-            <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-semibold text-foreground">
-              {selectedChapters.length} chapter
-              {selectedChapters.length > 1 ? "s" : ""} selected
+        <div className="sticky bottom-4 z-20 flex items-center justify-between p-3.5 bg-background border-2 border-border shadow-hard-xl animate-in slide-in-from-bottom-2 duration-150">
+          <div className="flex items-center gap-2 pl-2 font-mono">
+            <span className="h-2.5 w-2.5 bg-primary" />
+            <span className="text-xs font-bold uppercase text-foreground">
+              [{selectedChapters.length} CHAPTER
+              {selectedChapters.length > 1 ? "S" : ""} SELECTED]
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 font-mono">
             <Button
               size="sm"
-              variant="ghost"
+              variant="outline"
               onClick={() => setSelectedIds(new Set())}
-              className="text-xs h-8"
+              className="text-xs h-8 uppercase font-bold border-2 border-border"
             >
-              Clear Selection
+              Clear
             </Button>
             <Button
               size="sm"
+              variant="lime"
               onClick={() => setIsRetranslateOpen(true)}
-              className="text-xs h-8 gap-1.5 shadow-xs"
+              className="text-xs h-8 gap-1.5 uppercase font-bold border-2 border-border shadow-hard"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Re-translate Selected

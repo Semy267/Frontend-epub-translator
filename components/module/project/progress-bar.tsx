@@ -10,46 +10,59 @@ export function ProgressBar({ job }: ProgressBarProps) {
   if (!job) return null;
 
   const percentage = Math.round((job.progress || 0) * 100);
+  const isCompleted = job.status === "COMPLETED" || percentage >= 100;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+    <div className="border-2 border-border bg-card p-5 space-y-4 shadow-hard">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {job.status === "TRANSLATING" && (
             <Loader2 className="h-4 w-4 animate-spin text-primary" />
           )}
-          <span className="font-semibold text-sm text-foreground">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
             {job.current_stage || "Processing"}
           </span>
         </div>
-        <span className="font-bold text-sm text-primary">{percentage}%</span>
+        <span className="font-mono font-extrabold text-base text-primary">
+          {percentage}%
+        </span>
       </div>
 
-      <div className="h-3 w-full rounded-full bg-secondary overflow-hidden">
+      {/* Brutalist progress track: 14px, sharp corners, 2px border */}
+      <div className="h-3.5 w-full bg-secondary border-2 border-border overflow-hidden">
         <div
-          className="h-full bg-primary transition-all duration-500 ease-out"
+          className={`h-full transition-all duration-300 ${
+            isCompleted ? "bg-accent" : "bg-primary"
+          }`}
           style={{ width: `${percentage}%` }}
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-4 pt-2 border-t border-border/50 text-xs text-muted-foreground text-center">
-        <div>
-          <span className="block font-medium text-foreground">
+      {/* 3 cols token stat strip, divided by border-2 */}
+      <div className="grid grid-cols-3 divide-x-2 divide-border border-t-2 border-border pt-3 font-mono text-center">
+        <div className="px-2">
+          <span className="block font-bold text-sm text-foreground">
             {job.input_tokens ? job.input_tokens.toLocaleString() : "0"}
           </span>
-          <span>Input Tokens</span>
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            Input Tokens
+          </span>
         </div>
-        <div>
-          <span className="block font-medium text-foreground">
+        <div className="px-2">
+          <span className="block font-bold text-sm text-foreground">
             {job.output_tokens ? job.output_tokens.toLocaleString() : "0"}
           </span>
-          <span>Output Tokens</span>
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            Output Tokens
+          </span>
         </div>
-        <div>
-          <span className="block font-medium text-foreground">
+        <div className="px-2">
+          <span className="block font-bold text-sm text-foreground">
             {job.cached_tokens ? job.cached_tokens.toLocaleString() : "0"}
           </span>
-          <span>Cached Tokens</span>
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            Cached Tokens
+          </span>
         </div>
       </div>
     </div>

@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Upload, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { Upload, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { projectService } from "@/services/projectService";
 import { toast } from "sonner";
-
 import { useAuth } from "@/components/shared/auth/auth-context";
 
 interface EpubUploadProps {
@@ -80,12 +79,12 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
           }
         }}
         onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+        className={`border-2 border-dashed p-8 text-center cursor-pointer transition-all shadow-hard ${
           isDragging
-            ? "border-primary bg-primary/5"
+            ? "border-primary bg-primary/10"
             : selectedFile
-              ? "border-emerald-500/50 bg-emerald-500/5"
-              : "border-border hover:border-primary/50 hover:bg-secondary/50"
+              ? "border-accent bg-accent/10"
+              : "border-border bg-card hover:bg-secondary/40"
         }`}
       >
         <input
@@ -102,21 +101,25 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
 
         {selectedFile ? (
           <div className="flex flex-col items-center justify-center gap-2">
-            <CheckCircle2 className="h-10 w-10 text-emerald-500 mb-1" />
-            <p className="font-semibold text-foreground text-sm">
+            <div className="h-12 w-12 bg-accent text-accent-foreground border-2 border-border flex items-center justify-center shadow-hard mb-1">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <p className="font-mono font-bold text-foreground text-sm uppercase">
               {selectedFile.name}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
             </p>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2">
-            <Upload className="h-10 w-10 text-muted-foreground mb-1" />
-            <p className="font-semibold text-foreground text-sm">
+            <div className="h-12 w-12 bg-foreground text-background border-2 border-border flex items-center justify-center shadow-hard mb-1">
+              <Upload className="h-6 w-6" />
+            </div>
+            <p className="font-bold text-foreground text-sm uppercase font-[family-name:var(--font-space-grotesk)]">
               Drag & drop your EPUB file here, or click to browse
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground uppercase">
               Supports .epub files up to 100MB
             </p>
           </div>
@@ -124,16 +127,22 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
       </div>
 
       {selectedFile && (
-        <div className="mt-4 flex justify-end gap-3">
+        <div className="mt-4 flex justify-end gap-3 font-mono">
           <Button
             variant="outline"
             disabled={uploading}
             onClick={() => setSelectedFile(null)}
+            className="text-xs uppercase font-bold border-2 border-border shadow-hard"
           >
             Cancel
           </Button>
-          <Button onClick={handleUpload} disabled={uploading}>
-            {uploading ? "Uploading & Analyzing..." : "Process EPUB"}
+          <Button
+            variant="lime"
+            onClick={handleUpload}
+            disabled={uploading}
+            className="text-xs uppercase font-bold border-2 border-border shadow-hard"
+          >
+            {uploading ? "Uploading & Analyzing..." : "Process EPUB ->"}
           </Button>
         </div>
       )}

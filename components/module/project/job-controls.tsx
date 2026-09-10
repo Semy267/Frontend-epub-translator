@@ -160,8 +160,8 @@ export function JobControls({
         <>
           <Button
             onClick={handleDownload}
-            variant="default"
-            className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all animate-in fade-in zoom-in-95 duration-200"
+            variant="lime"
+            className="gap-2 border-2 border-border shadow-hard"
           >
             <Download className="h-4 w-4" />
             Download EPUB
@@ -184,7 +184,7 @@ export function JobControls({
             }}
             disabled={loading}
             variant="outline"
-            className="gap-2"
+            className="gap-2 border-2 border-border shadow-hard"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -196,8 +196,8 @@ export function JobControls({
           <Button
             onClick={handleStart}
             disabled={loading}
-            variant="ghost"
-            className="gap-2"
+            variant="outline"
+            className="gap-2 border-2 border-border"
           >
             <RefreshCw className="h-4 w-4" />
             Translate Again

@@ -14,8 +14,7 @@ import {
   Loader2,
   CheckCircle2,
   Clock,
-  Sparkles,
-  Download,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetProject, useGetChapters } from "@/services/projectService";
@@ -27,6 +26,7 @@ import { ErrorBanner } from "@/components/module/project/error-banner";
 import { TokenAnalytics } from "@/components/module/project/token-analytics";
 import { TMDialog } from "@/components/module/project/tm-dialog";
 import { ChapterList } from "@/components/module/project/chapter-list";
+import { DemoBanner } from "@/components/shared/demo-banner";
 import {
   SocketProvider,
   useSocket,
@@ -70,7 +70,7 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
     jobs?.[0] ||
     null;
 
-  // React immediately to job status transitions so download button appears instantly
+  // React immediately to job status transitions
   useEffect(() => {
     if (activeJob?.status === "COMPLETED" || activeJob?.status === "FAILED") {
       refetchProject();
@@ -118,18 +118,26 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
     return (
       <div className="container py-24 flex flex-col items-center justify-center gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-xs text-muted-foreground">Loading project...</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          Loading Project...
+        </p>
       </div>
     );
   }
 
   if (!project) {
     return (
-      <div className="container py-20 text-center text-muted-foreground space-y-3">
-        <p>Project not found or may have been removed.</p>
+      <div className="container py-20 text-center font-mono space-y-4">
+        <p className="text-sm uppercase text-muted-foreground">
+          Project not found or may have been removed.
+        </p>
         <Link href="/projects">
-          <Button variant="outline" size="sm">
-            Back to Projects
+          <Button
+            variant="outline"
+            size="sm"
+            className="font-mono uppercase font-bold border-2 border-border shadow-hard"
+          >
+            ← Back to Projects
           </Button>
         </Link>
       </div>
@@ -144,153 +152,172 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
     activeJob?.status === "TRANSLATING";
 
   return (
-    <div className="container py-8 pt-20 space-y-7">
-      {/* Header & Breadcrumbs */}
-      <div>
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-3 px-2.5 py-1 rounded-lg hover:bg-secondary transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to projects
-        </Link>
+    <div className="pt-16 min-h-screen">
+      <DemoBanner />
+      <div className="container py-8 space-y-8">
+        {/* Header & Back Link */}
+        <div className="space-y-4">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:underline transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Projects
+          </Link>
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="h-12 w-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
-              <Book className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                  {project.name}
-                </h1>
-                {isJobActive ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs font-medium text-blue-600 dark:text-blue-400 border border-blue-500/20 backdrop-blur-xs">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500" />
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="h-14 w-14 bg-foreground text-background border-2 border-border shadow-hard flex items-center justify-center shrink-0">
+                <Book className="h-7 w-7 text-background" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
+                    {project.name}
+                  </h1>
+                  {isJobActive ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold uppercase bg-primary text-primary-foreground border-2 border-border shadow-hard">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full bg-white opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 bg-white" />
+                      </span>
+                      Translating
                     </span>
-                    Translating
-                  </span>
-                ) : project.status === "COMPLETED" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Completed
-                  </span>
-                ) : null}
+                  ) : project.status === "COMPLETED" ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold uppercase bg-accent text-accent-foreground border-2 border-border shadow-hard">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Completed
+                    </span>
+                  ) : null}
+                </div>
+                <p className="font-mono text-xs text-muted-foreground">
+                  {project.original_filename || "Draft — No EPUB uploaded yet"}
+                </p>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {project.original_filename || "Draft — No EPUB uploaded yet"}
-              </p>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <TMDialog projectId={project.id} />
-            <Link href={`/projects/${project.id}/glossary`}>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <TMDialog projectId={project.id} />
               <Button
+                asChild
                 size="sm"
                 variant="outline"
-                className="gap-1.5 text-xs border-border/70 bg-card/60 hover:bg-secondary"
+                className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
               >
-                <List className="h-3.5 w-3.5 text-primary" /> Glossary
+                <Link href={`/projects/${project.id}/glossary`}>
+                  <List className="h-3.5 w-3.5 text-primary" /> Glossary{" "}
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
               </Button>
-            </Link>
-            <Link href={`/projects/${project.id}/settings`}>
               <Button
+                asChild
                 size="sm"
                 variant="outline"
-                className="gap-1.5 text-xs border-border/70 bg-card/60 hover:bg-secondary"
+                className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
               >
-                <Settings className="h-3.5 w-3.5 text-primary" /> Settings
+                <Link href={`/projects/${project.id}/settings`}>
+                  <Settings className="h-3.5 w-3.5 text-primary" /> Settings{" "}
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
               </Button>
-            </Link>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Upload Dropzone if Draft */}
-      {project.status === "DRAFT" && (
-        <div className="rounded-3xl border border-border/70 bg-card/60 backdrop-blur-md p-6 sm:p-8 space-y-4 shadow-sm">
-          <div className="space-y-1">
-            <h3 className="font-semibold text-lg text-foreground">
-              Upload Source EPUB File
-            </h3>
-            <p className="text-xs text-muted-foreground max-w-lg">
-              Select or drag & drop your EPUB book to extract chapters, count
-              tokens, and prepare the project for translation.
-            </p>
+        {/* Upload Dropzone if Draft */}
+        {project.status === "DRAFT" && (
+          <div className="border-2 border-border bg-card p-6 sm:p-8 space-y-4 shadow-hard">
+            <div className="space-y-1">
+              <h3 className="font-bold text-lg uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
+                Upload Source EPUB File
+              </h3>
+              <p className="font-mono text-xs text-muted-foreground max-w-lg">
+                Select or drag & drop your EPUB book to extract chapters, count
+                tokens, and prepare the project for translation.
+              </p>
+            </div>
+            <EpubUpload
+              projectId={project.id}
+              onUploadSuccess={() => {
+                refetchProject();
+                queryClient.invalidateQueries({
+                  queryKey: ["chapters", project.id],
+                });
+              }}
+            />
           </div>
-          <EpubUpload
-            projectId={project.id}
-            onUploadSuccess={() => {
-              refetchProject();
-              queryClient.invalidateQueries({
-                queryKey: ["chapters", project.id],
-              });
-            }}
-          />
-        </div>
-      )}
+        )}
 
-      {/* Main Workspace if File Uploaded */}
-      {project.status !== "DRAFT" && (
-        <>
-          {/* Metadata Cards Grid (Glassmorphism) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Language Pair</span>
-                <Globe className="h-4 w-4 text-primary" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                {project.source_language}{" "}
-                <span className="text-primary font-normal">→</span>{" "}
-                {project.target_language}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Chapter Progress</span>
-                <BookOpen className="h-4 w-4 text-primary" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                {completedChaptersCount}{" "}
-                <span className="text-sm text-muted-foreground font-normal">
-                  / {chapters?.length || 0} chapters
+        {/* Main Workspace if File Uploaded */}
+        {project.status !== "DRAFT" && (
+          <>
+            {/* Metadata Strip (Flat 3 cols outer wrapper border-2 black, divide-x-2) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 border-2 border-border divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-border bg-card shadow-hard">
+              <div className="p-4 sm:p-5 flex flex-col justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Language Pair
                 </span>
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-4 space-y-1 shadow-xs">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Submit Mode</span>
-                <FileText className="h-4 w-4 text-primary" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                {project.submit_kind}{" "}
-                <span className="text-xs text-muted-foreground font-normal">
-                  (In-place XML)
-                </span>
-              </p>
-            </div>
-          </div>
-
-          {/* Job Controls & Real-time Progress Container */}
-          <div className="rounded-3xl border border-border/70 bg-card/60 backdrop-blur-md p-6 space-y-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="font-semibold text-base text-foreground">
-                  Translation Controls
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Start, cancel, retry, or download the translated EPUB.
+                <p className="font-[family-name:var(--font-space-grotesk)] font-bold text-xl uppercase text-foreground mt-2 flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-primary shrink-0" />
+                  {project.source_language}{" "}
+                  <span className="text-primary font-normal">→</span>{" "}
+                  {project.target_language}
                 </p>
               </div>
 
-              <JobControls
-                project={project}
-                activeJob={activeJob}
+              <div className="p-4 sm:p-5 flex flex-col justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Chapter Progress
+                </span>
+                <p className="font-[family-name:var(--font-space-grotesk)] font-bold text-xl uppercase text-foreground mt-2 flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-primary shrink-0" />
+                  {completedChaptersCount}{" "}
+                  <span className="font-mono text-xs text-muted-foreground font-normal">
+                    / {chapters?.length || 0} chapters
+                  </span>
+                </p>
+              </div>
+
+              <div className="p-4 sm:p-5 flex flex-col justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Submit Mode
+                </span>
+                <p className="font-[family-name:var(--font-space-grotesk)] font-bold text-xl uppercase text-foreground mt-2 flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-primary shrink-0" />
+                  {project.submit_kind}{" "}
+                  <span className="font-mono text-[11px] text-muted-foreground font-normal">
+                    (In-place XML)
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {/* Translation Controls & Real-time Progress Container */}
+            <div className="border-2 border-border bg-card p-6 space-y-5 shadow-hard">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-bold text-lg uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
+                    Translation Controls
+                  </h3>
+                  <p className="font-mono text-xs text-muted-foreground">
+                    Start, cancel, retry, or download the translated
+                    publication.
+                  </p>
+                </div>
+
+                <JobControls
+                  project={project}
+                  activeJob={activeJob}
+                  onJobUpdate={() => {
+                    refetchJobs();
+                    refetchProject();
+                  }}
+                />
+              </div>
+
+              {isJobActive && <ProgressBar job={activeJob} />}
+
+              <ErrorBanner
+                job={activeJob}
+                projectId={project.id}
                 onJobUpdate={() => {
                   refetchJobs();
                   refetchProject();
@@ -298,35 +325,24 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
               />
             </div>
 
-            {isJobActive && <ProgressBar job={activeJob} />}
+            {/* Token Analytics */}
+            <TokenAnalytics projectId={project.id} />
 
-            <ErrorBanner
-              job={activeJob}
+            {/* Chapter List */}
+            <ChapterList
               projectId={project.id}
-              onJobUpdate={() => {
+              chapters={chapters || []}
+              onRefresh={() => {
                 refetchJobs();
                 refetchProject();
+                queryClient.invalidateQueries({
+                  queryKey: ["chapters", project.id],
+                });
               }}
             />
-          </div>
-
-          {/* Token Analytics Card */}
-          <TokenAnalytics projectId={project.id} />
-
-          {/* Chapter Multi-Select List */}
-          <ChapterList
-            projectId={project.id}
-            chapters={chapters || []}
-            onRefresh={() => {
-              refetchJobs();
-              refetchProject();
-              queryClient.invalidateQueries({
-                queryKey: ["chapters", project.id],
-              });
-            }}
-          />
-        </>
-      )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
