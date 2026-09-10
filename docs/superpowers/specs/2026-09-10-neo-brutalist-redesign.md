@@ -257,19 +257,251 @@ Publication-ready EPUB, 100% format intact.
 
 ---
 
-## Section 3: Interior Pages (TBD)
+## Section 3: Interior Pages
 
-> **Note:** Section 3 design to be presented and approved before Phase 3 implementation begins.
+### Project List (`/projects`)
 
-Planned areas:
+**Page header:**
 
-- Project List page: brutalist stats bar, project cards redesign, search/filter strip
-- Project Detail page: header strip, job controls panel, progress display
-- Chapter List: table-style brutal list with thick row borders
-- Chunk Editor: editorial side-by-side split panel
-- Settings page: form with brutal inputs and labels
-- Glossary page: bordered table
-- Demo Banner (guest mode): yellow bg strip, thick black border
+```
+TRANSLATION           [14 BOOKS]
+PROJECTS
+                                   [+ NEW BOOK ->]
+```
+
+Space Grotesk 800, large. Book count: pill with border 2px black, bg secondary.
+CTA button top-right: primary blue.
+
+**Stats strip** (flat, no card wrapper — 4 columns separated by `border-right: 2px solid black`):
+
+```
+■ 14 TOTAL   |   ■ 8 COMPLETED   |   ◆ 2 IN PROGRESS   |   ○ 4 DRAFT
+```
+
+Numbers: Geist Mono 800, 36px. Labels: UPPERCASE, 11px, muted. Entire strip has `border-top: 2px black` and `border-bottom: 2px black`.
+
+**Search + Filter bar:**
+
+- Input: `border: 2px solid black`, `border-radius: 0`, full-width left
+- Filter tabs right: `border: 2px solid black`, inline-flex, no radius
+- Active tab: `bg-foreground text-background`
+- Inactive: transparent, hover bg-secondary
+
+**Project Card redesign:**
+
+```
++------------------------------------------------------+
+| [BOOK] FANTASY EPIC: THE LAST EMPIRE  [COMPLETED ●]  |  border 2px, shadow 4px 4px 0 black
+|        the-last-empire.epub                          |
++------------------------------------------------------+
+| EN -> ID                        FULL-DOC MODE        |  border-top 2px black
++------------------------------------------------------+
+| Sep 8, 2026                [v EPUB]   [DETAIL ->]    |  border-top 2px black
++------------------------------------------------------+
+```
+
+- `border: 2px solid black`, `box-shadow: 4px 4px 0 #0A0A0A`, `border-radius: 0`
+- Status badges: solid color (no transparency) — lime=COMPLETED, blue=TRANSLATING, yellow=QUEUED, coral=FAILED, secondary=DRAFT/READY
+- Hover: `box-shadow: 6px 6px 0 #0A0A0A` + `translate(-2px, -2px)` lift effect
+- Divider rows: `border-top: 2px solid black`
+- Download button: lime variant. Detail button: outline.
+
+**Empty state:**
+
+- Box `border: 2px dashed black`, centered, icon large, Space Grotesk bold message
+- CTA: primary button
+
+---
+
+### Project Detail (`/projects/[id]`)
+
+**Back link:** `← BACK TO PROJECTS` — mono uppercase, muted, no decoration.
+
+**Project header:**
+
+```
+■ FANTASY EPIC:                        [TRANSLATING ◉]
+  THE LAST EMPIRE
+  the-last-empire.epub
+
+  [TRANSLATION MEMORY]   [GLOSSARY ->]   [SETTINGS ->]
+```
+
+H1: Space Grotesk 800, large. Filename: Geist Mono, muted small.
+Action buttons: outline style, border 2px black.
+Status badge: solid color pill, border 2px black.
+
+**Metadata strip** (flat, 3 columns, `border: 2px solid black` as outer wrapper, `border-right: 2px solid black` as dividers):
+
+```
++------------------+------------------+------------------+
+| EN -> ID         | 8 / 24 CHAPTERS  | FULL-DOC         |
+| LANGUAGE PAIR    | CHAPTER PROGRESS | SUBMIT MODE      |
++------------------+------------------+------------------+
+```
+
+Labels: Geist Mono UPPERCASE 11px. Values: Space Grotesk 700 18px.
+
+**Translation Controls panel:**
+
+```
++----------------------------------------------------------+
+| TRANSLATION CONTROLS                                     |  border 2px black
+|                                                          |
+| [▶ START TRANSLATION]   [■ CANCEL]   [↓ DOWNLOAD EPUB]  |
+|                                                          |
+| [████████████████░░░░░░░░░░░░░░]  67%                   |  progress bar
+| PROCESSING CHAPTER 8 OF 24  —  stage label mono         |
+|                                                          |
+| INPUT: 1,240  |  OUTPUT: 982  |  CACHED: 258            |  stat strip
++----------------------------------------------------------+
+```
+
+- Outer box: `border: 2px solid black`, `box-shadow: 4px 4px 0 #0A0A0A`
+- Progress bar track: `bg-secondary`, `border: 1px solid black`, height 14px, `border-radius: 0`
+- Progress fill: `bg-primary` (blue), or lime when COMPLETED
+- Percentage: Geist Mono bold, right-aligned
+- Token stat strip: 3 cols, `border-right: 2px solid black`, Geist Mono
+
+**Chapter list** (table-style):
+
+```
++----+----+-----------------------+----------------+------------+
+| CB | #  | TITLE                 | STATUS         | ACTION     |
++====+====+=======================+================+============+
+| □  | 01 | Prologue              | [COMPLETED]    | [VIEW ->]  |
+| □  | 02 | The First Gate        | [COMPLETED]    | [VIEW ->]  |
+| □  | 03 | Beyond the Wall       | [TRANSLATING]  | [VIEW ->]  |
+| □  | 04 | The Reckoning         | [PENDING]      | [VIEW ->]  |
++----+----+-----------------------+----------------+------------+
+```
+
+- Outer: `border: 2px solid black`
+- Header row: `bg-foreground text-background`, Geist Mono UPPERCASE
+- Each row: `border-bottom: 1px solid black`
+- Status badges: solid color pills, no transparency
+- Checkbox column for multi-select re-translation
+- Re-translate selected button below table: primary or lime
+
+---
+
+### Chunk Editor (`/projects/[id]/chapters/[chapterId]`)
+
+**Breadcrumb:** `← FANTASY EPIC / CHAPTER 3 — THE FIRST GATE` — mono, muted.
+
+**Action bar:**
+
+```
+[↓ DOWNLOAD EPUB]   [RECOMPILE PROJECT ->]
+```
+
+Buttons: primary + outline, top-right.
+
+**Side-by-side editorial panel:**
+
+```
++----------------------------------+----------------------------------+
+| SOURCE                           | TRANSLATION                      |  border 2px, shadow 6px
+| ENGLISH                          | INDONESIAN             [✎ EDIT]  |  border-right 2px
++----------------------------------+----------------------------------+
+| "The moonlight poured through    | "Cahaya rembulan menembus       |  chunk #001 [HISTORY]
+| the broken stained-glass         | jendela kaca patri yang retak   |
+| window..."                       | itu..."                         |
++----------------------------------+----------------------------------+
+| "A faint crimson aura pulsed..." | "Aura merah tipis berdenyut..." |  chunk #002
+|                                  |   [EDITING — bg yellow subtle]  |  [✓ SAVE] [✕]
+|                                  | +------------------------------+ |
+|                                  | | textarea edit here           | |
+|                                  | +------------------------------+ |
+|                                  | COMMENT: ______________________ |
++----------------------------------+----------------------------------+
+```
+
+- Outer panel: `border: 2px solid black`, `box-shadow: 6px 6px 0 #0A0A0A`
+- Column headers: Geist Mono UPPERCASE, `bg-secondary`, `border-bottom: 2px solid black`
+- Divider: `border-right: 2px solid black`
+- Each chunk row: `border-bottom: 2px solid black`
+- Hover row: `bg-secondary`
+- Active edit row right column: `bg-accent-yellow/20` (subtle yellow tint)
+- `[✓ SAVE]`: lime button. `[✕]`: outline/coral.
+- Textarea: `border: 2px solid black`, `border-radius: 0`
+- `[HISTORY]`: ghost button, opens revision history dialog
+
+**Revision History Dialog:**
+
+- `border: 2px solid black`, `box-shadow: 6px 6px 0 #0A0A0A`
+- List of revisions: date (mono), comment, text — separated by `border-bottom: 1px black`
+- Active revision: `bg-lime/20` highlight
+
+---
+
+### Demo Banner (Guest Mode)
+
+```
++------------------------------------------------------------------+
+| DEMO MODE  —  Portfolio demo. Projects auto-delete in 24h.       |  bg accent-yellow
+| Character limit: 5,000 chars.        [LOGIN AS SUPERADMIN ->]   |  border-bottom 2px black
++------------------------------------------------------------------+
+```
+
+- `background: var(--accent-yellow)` (bright yellow)
+- `border-bottom: 2px solid black`
+- `box-shadow: 0 4px 0 #0A0A0A` (downward shadow only)
+- Text: Space Grotesk 700, UPPERCASE, black
+- CTA: outline button, border 2px black, black text
+
+---
+
+### Settings Page (`/projects/[id]/settings`)
+
+Layout: single column, `max-width: 640px`. Sections separated by `border-top: 2px solid black`.
+
+**Each field:**
+
+```
+PROJECT NAME
++------------------------------------------+
+| Fantasy Epic: The Last Empire            |  border 2px black, no radius
++------------------------------------------+
+
+SOURCE LANGUAGE      TARGET LANGUAGE
++-------------------+ +-------------------+
+| English       [v] | | Indonesian    [v] |  border 2px black, no radius
++-------------------+ +-------------------+
+```
+
+Labels: Geist Mono UPPERCASE 11px. Inputs/selects: `border: 2px solid black`, `border-radius: 0`.
+Submit: `[SAVE SETTINGS ->]` — primary blue button.
+Danger zone: `border: 2px solid var(--accent-coral)`, `box-shadow: 4px 4px 0 var(--accent-coral)`. Delete button: coral/destructive.
+
+---
+
+### Glossary Page (`/projects/[id]/glossary`)
+
+**Table:**
+
+```
++------------------------+------------------------+-----------+----------+
+| TERM (SOURCE)          | TERM (TARGET)          | NOTE      | ACTION   |  bg-foreground text-background header
++========================+========================+===========+==========+
+| grimoire               | grimoire               | keep EN   | [✎] [✕] |
+| altar obsidian         | altar obsidian         | —         | [✎] [✕] |
++------------------------+------------------------+-----------+----------+
+```
+
+- `border: 2px solid black`, `border-collapse: collapse`
+- Header row: `background: var(--foreground)`, `color: var(--background)` (inverted)
+- Every `td`: `border: 1px solid black`, `padding: 8px 12px`
+- Alternating rows: every other row gets `bg-secondary`
+- `[✎]` edit: ghost/outline. `[✕]` delete: coral.
+
+**Action bar above table:**
+
+```
+[+ ADD TERM]   [↑ IMPORT TBX]   [↓ EXPORT TBX]   [AI EXTRACT ->]
+```
+
+All buttons: outline style, border 2px black.
 
 ---
 
@@ -288,7 +520,7 @@ Planned areas:
 6. Rewrite `components/shared/navbar/index.tsx` — brutalist navbar, new role badges
 7. Update `components/shared/auth/login-dialog.tsx` — brutalist modal style
 
-### Phase 3: Interior Pages (after Section 3 design approved)
+### Phase 3: Interior Pages
 
 8. `app/(root)/projects/page.tsx` + `project-card.tsx`
 9. `app/(root)/projects/[id]/page.tsx`
@@ -314,9 +546,10 @@ Planned areas:
 
 ## Open Items
 
-- [ ] Section 3 design (interior pages) — present and approve before Phase 3
+- [x] Section 3 design (interior pages) — approved 2026-09-10
 - [ ] Sticker exact placement — finalize during implementation
-- [ ] Chapter viewer page `/projects/[id]/chapters/[chapterId]` — separate review
+- [ ] Chapter viewer page `/projects/[id]/chapters/[chapterId]` — inherits chunk editor patterns, no separate spec needed
+- [ ] `new-project` page (`/projects/new`) — form page, inherits Settings page patterns (brutal inputs, labels)
 
 ---
 

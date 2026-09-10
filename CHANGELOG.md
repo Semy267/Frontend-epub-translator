@@ -5,6 +5,7 @@ all notable changes to this project will be documented in this file.
 # [1.5.0-wip] - 2026-09-10
 
 - (docs) - Added neo-brutalist full frontend redesign specification covering design tokens, landing page layout, and phased implementation plan.
+- (docs) - Completed Section 3 design spec covering all interior pages: Project List, Project Detail, Chunk Editor, Demo Banner, Settings, Glossary.
 
 # [1.4.1] - 2026-09-08
 
