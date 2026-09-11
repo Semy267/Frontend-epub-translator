@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.1] - 2026-09-11
+
+- (docs) - Added backend security hardening specification and implementation plan covering brute force, JWT verification, and SQL/upload protections.
+
 # [1.5.0] - 2026-09-10
 
 - (docs) - Added neo-brutalist full frontend redesign specification covering design tokens, landing page layout, and phased implementation plan.
