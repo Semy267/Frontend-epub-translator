@@ -9,8 +9,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { jobService } from "@/services/jobService";
-import { toast } from "sonner";
+import { useRetryJob, useStartTranslation } from "@/services/jobService";
 
 interface ErrorBannerProps {
   job: ITranslationJob | null;
@@ -20,7 +19,11 @@ interface ErrorBannerProps {
 
 export function ErrorBanner({ job, projectId, onJobUpdate }: ErrorBannerProps) {
   const [showDetails, setShowDetails] = useState(false);
-  const [retrying, setRetrying] = useState(false);
+
+  const { retryJob, isLoading: isRetrying } = useRetryJob();
+  const { startTranslation, isLoading: isStarting } = useStartTranslation();
+
+  const retrying = isRetrying || isStarting;
 
   if (!job || job.status !== "FAILED" || !job.error_message) {
     return null;
@@ -42,26 +45,15 @@ export function ErrorBanner({ job, projectId, onJobUpdate }: ErrorBannerProps) {
     : "Terjadi kesalahan saat memproses translasi dokumen EPUB ini. Silakan periksa detail teknis di bawah atau coba ulang pekerjaan translasi.";
 
   const handleRetry = async () => {
-    setRetrying(true);
     try {
       if (job) {
-        await jobService.retryJob(job.id);
+        await retryJob({ jobId: job.id, projectId });
       } else {
-        await jobService.startTranslation(projectId);
+        await startTranslation(projectId);
       }
-      toast.success("Mencoba ulang proses translasi...");
       onJobUpdate();
-    } catch (err: any) {
-      const detail = err?.response?.data?.detail;
-      let errMsg = "Gagal melakukan retry translasi";
-      if (typeof detail === "string") {
-        errMsg = detail;
-      } else if (detail && typeof detail === "object") {
-        errMsg = detail.message || detail.error || JSON.stringify(detail);
-      }
-      toast.error(errMsg);
-    } finally {
-      setRetrying(false);
+    } catch {
+      // Handled globally
     }
   };
 

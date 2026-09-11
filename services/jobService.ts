@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
 
 export const useGetJobs = (
@@ -26,49 +26,75 @@ export const useGetJob = (jobId: string) => {
 };
 
 export const useStartTranslation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (projectId: string) => Apis.jobs.startTranslation(projectId),
-    onSuccess: (_, projectId) => {
-      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+    meta: {
+      invalidatesQuery: (_, projectId) => [
+        ["jobs", projectId],
+        ["project", projectId],
+      ],
+      successMsg: "Translation job queued",
     },
   });
+
+  return {
+    startTranslation: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useCancelJob = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({ jobId, projectId }: { jobId: string; projectId?: string }) =>
       Apis.jobs.cancel(jobId),
-    onSuccess: (_, { projectId }) => {
-      if (projectId) {
-        queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
-        queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      }
+    meta: {
+      invalidatesQuery: (_, { projectId }) =>
+        projectId
+          ? [
+              ["jobs", projectId],
+              ["project", projectId],
+            ]
+          : [],
+      successMsg: "Job cancelled",
     },
   });
+
+  return {
+    cancelJob: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useRetryJob = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({ jobId, projectId }: { jobId: string; projectId?: string }) =>
       Apis.jobs.retry(jobId),
-    onSuccess: (_, { projectId }) => {
-      if (projectId) {
-        queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
-        queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      }
+    meta: {
+      invalidatesQuery: (_, { projectId }) =>
+        projectId
+          ? [
+              ["jobs", projectId],
+              ["project", projectId],
+            ]
+          : [],
+      successMsg: "Job retry queued",
     },
   });
-};
 
-export const jobService = {
-  startTranslation: (projectId: string) =>
-    Apis.jobs.startTranslation(projectId),
-  listJobs: (projectId: string) => Apis.jobs.list(projectId),
-  getJob: (jobId: string) => Apis.jobs.get(jobId),
-  cancelJob: (jobId: string) => Apis.jobs.cancel(jobId),
-  retryJob: (jobId: string) => Apis.jobs.retry(jobId),
+  return {
+    retryJob: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };

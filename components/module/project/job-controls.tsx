@@ -10,7 +10,11 @@ import {
   Hammer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { jobService } from "@/services/jobService";
+import {
+  useStartTranslation,
+  useCancelJob,
+  useRetryJob,
+} from "@/services/jobService";
 import {
   useRecompileProject,
   getProjectDownloadUrl,
@@ -28,78 +32,44 @@ export function JobControls({
   activeJob,
   onJobUpdate,
 }: JobControlsProps) {
-  const [loading, setLoading] = useState(false);
-  const recompileMutation = useRecompileProject();
+  const { startTranslation, isLoading: isStarting } = useStartTranslation();
+  const { cancelJob, isLoading: isCancelling } = useCancelJob();
+  const { retryJob, isLoading: isRetrying } = useRetryJob();
+  const { recompileProject, isLoading: isRecompiling } = useRecompileProject();
+
+  const loading = isStarting || isCancelling || isRetrying || isRecompiling;
 
   const handleStart = async () => {
-    setLoading(true);
     try {
-      await jobService.startTranslation(project.id);
+      await startTranslation(project.id);
       if (project.is_guest) {
         toast.info(
           "🎮 Mode Tamu: Translasi dimulai dengan batas maksimal 5.000 karakter demo.",
         );
-      } else {
-        toast.success("Translation job enqueued!");
       }
       onJobUpdate();
-    } catch (err: any) {
-      const detail = err?.response?.data?.detail;
-      if (
-        detail &&
-        typeof detail === "object" &&
-        detail.error === "PROJECT_ALREADY_TRANSLATING"
-      ) {
-        toast.error(
-          "Project already has an active translation job in progress.",
-        );
-      } else {
-        toast.error(
-          typeof detail === "string"
-            ? detail
-            : "Failed to start translation job",
-        );
-      }
-    } finally {
-      setLoading(false);
+    } catch {
+      // Handled globally
     }
   };
 
   const handleCancel = async () => {
     if (!activeJob) return;
-    setLoading(true);
     try {
-      await jobService.cancelJob(activeJob.id);
-      toast.info("Cancellation requested. Stopping safely...");
+      await cancelJob({ jobId: activeJob.id, projectId: project.id });
       onJobUpdate();
-    } catch (err: any) {
-      const detail = err?.response?.data?.detail;
-      const msg =
-        typeof detail === "string"
-          ? detail
-          : detail?.message || detail?.error || "Failed to cancel job";
-      toast.error(msg);
-    } finally {
-      setLoading(false);
+    } catch {
+      // Handled globally
     }
   };
 
   const handleRetry = async () => {
     if (!activeJob) return;
-    setLoading(true);
     try {
-      await jobService.retryJob(activeJob.id);
-      toast.success("Retrying translation job...");
+      await retryJob({ jobId: activeJob.id, projectId: project.id });
       onJobUpdate();
-    } catch (err: any) {
-      const detail = err?.response?.data?.detail;
-      const msg =
-        typeof detail === "string"
-          ? detail
-          : detail?.message || detail?.error || "Failed to retry job";
-      toast.error(msg);
-    } finally {
-      setLoading(false);
+    } catch {
+      // Handled globally
     }
   };
 
@@ -108,23 +78,16 @@ export function JobControls({
     window.open(url, "_blank");
   };
 
-  if (project.status === "DRAFT") {
-    return null;
-  }
-
-  const isCompleted =
-    project.status === "COMPLETED" ||
-    (activeJob?.status === "COMPLETED" &&
-      (!!project.output_file_path || (activeJob?.progress ?? 0) >= 1));
+  const isCompleted = project.status === "COMPLETED";
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {project.status === "READY" && !isCompleted && (
+      {(project.status === "DRAFT" || project.status === "READY") && (
         <Button onClick={handleStart} disabled={loading} className="gap-2">
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Play className="h-4 w-4 fill-current" />
+            <Play className="h-4 w-4" />
           )}
           Start Translation
         </Button>
@@ -172,25 +135,22 @@ export function JobControls({
           </Button>
           <Button
             onClick={async () => {
-              setLoading(true);
               try {
-                toast.info("Recompiling EPUB with latest revisions...");
-                await recompileMutation.mutateAsync(project.id);
-                toast.success("EPUB recompiled successfully!");
+                await recompileProject(project.id);
                 onJobUpdate();
-              } catch (err: any) {
-                toast.error(
-                  err?.response?.data?.detail || "Recompilation failed",
-                );
-              } finally {
-                setLoading(false);
+              } catch {
+                // Handled globally
               }
             }}
             disabled={loading}
             variant="outline"
             className="gap-2 border-2 border-border"
           >
-            <Hammer className="h-4 w-4" />
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Hammer className="h-4 w-4" />
+            )}
             Recompile EPUB
           </Button>
           <Button

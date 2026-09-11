@@ -37,13 +37,15 @@ export function AIExtractDialog({
     isLoading: loadingCandidates,
     refetch: refetchCandidates,
   } = useGetCandidates(projectId, "PENDING");
-  const startMutation = useStartExtraction(projectId);
-  const reviewMutation = useReviewCandidate(projectId);
+  const { startExtraction, isLoading: isStartingExtraction } =
+    useStartExtraction(projectId);
+  const { reviewCandidate, isLoading: isReviewingCandidate } =
+    useReviewCandidate(projectId);
 
   const handleStartExtraction = async () => {
     try {
       toast.info("AI Extraction job dispatched to background worker...");
-      await startMutation.mutateAsync(tokenBudget);
+      await startExtraction(tokenBudget);
       toast.success("Extraction started! Checking for candidate entities...");
       setTimeout(() => refetchCandidates(), 3000);
     } catch (err: any) {
@@ -56,7 +58,7 @@ export function AIExtractDialog({
     action: "ACCEPT" | "REJECT",
   ) => {
     try {
-      await reviewMutation.mutateAsync({
+      await reviewCandidate({
         candidateId,
         action,
       });
@@ -119,10 +121,10 @@ export function AIExtractDialog({
                   size="sm"
                   variant="default"
                   onClick={handleStartExtraction}
-                  disabled={startMutation.isPending}
+                  disabled={isStartingExtraction}
                   className="gap-1.5 text-xs font-bold uppercase h-9 border-2 border-border shadow-hard"
                 >
-                  {startMutation.isPending ? (
+                  {isStartingExtraction ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
                     <Sparkles className="h-3.5 w-3.5" />
@@ -204,7 +206,7 @@ export function AIExtractDialog({
                         size="sm"
                         variant="destructive"
                         onClick={() => handleReview(cand.id, "REJECT")}
-                        disabled={reviewMutation.isPending}
+                        disabled={isReviewingCandidate}
                         className="h-8 px-2.5 text-xs font-bold uppercase gap-1 border-2 border-border shadow-hard"
                       >
                         <X className="h-3.5 w-3.5" /> Reject
@@ -213,7 +215,7 @@ export function AIExtractDialog({
                         size="sm"
                         variant="lime"
                         onClick={() => handleReview(cand.id, "ACCEPT")}
-                        disabled={reviewMutation.isPending}
+                        disabled={isReviewingCandidate}
                         className="h-8 px-2.5 text-xs font-bold uppercase gap-1 border-2 border-border shadow-hard"
                       >
                         <Check className="h-3.5 w-3.5" /> Accept

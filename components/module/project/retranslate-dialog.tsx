@@ -37,12 +37,13 @@ export function RetranslateDialog({
   const [usePreviousAsInput, setUsePreviousAsInput] = useState(false);
   const [customInstructions, setCustomInstructions] = useState("");
 
-  const { mutate: retranslate, isPending } = useRetranslateChapters();
+  const { retranslateChapters, isLoading: isPending } =
+    useRetranslateChapters();
 
   const handleConfirm = () => {
     if (selectedChapters.length === 0) return;
 
-    retranslate(
+    retranslateChapters(
       {
         projectId,
         payload: {

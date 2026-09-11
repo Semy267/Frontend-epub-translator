@@ -14,15 +14,32 @@ export const useSemanticSearchTM = (
   return { results: data || [], isLoading, refetch, error };
 };
 
-export const tmService = {
-  getExportUrl: (projectId: string, format = "tmx") =>
-    Apis.tm.getExportUrl(projectId, format),
-  importTmx: (projectId: string, file: File) =>
-    Apis.tm.importTmx(projectId, file),
-  semanticSearch: (
-    projectId: string,
-    query: string,
-    limit = 5,
-    minSimilarity = 0.7,
-  ) => Apis.tm.semanticSearch(projectId, query, limit, minSimilarity),
+export const useImportTmx = () => {
+  const mutation = useMutation({
+    mutationFn: ({ projectId, file }: { projectId: string; file: File }) =>
+      Apis.tm.importTmx(projectId, file),
+    meta: {
+      invalidatesQuery: (_, { projectId }) => [["project", projectId]],
+      successMsg: "TMX imported successfully",
+    },
+  });
+
+  return {
+    importTmx: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
+
+export const getTmExportUrl = (projectId: string, format = "tmx") =>
+  Apis.tm.getExportUrl(projectId, format);
+
+export const semanticSearchTM = async (
+  projectId: string,
+  query: string,
+  limit = 5,
+  minSimilarity = 0.7,
+) => Apis.tm.semanticSearch(projectId, query, limit, minSimilarity);

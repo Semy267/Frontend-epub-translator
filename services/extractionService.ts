@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
 
 export const useGetCandidates = (projectId: string, status?: string) => {
@@ -11,21 +11,27 @@ export const useGetCandidates = (projectId: string, status?: string) => {
 };
 
 export const useStartExtraction = (projectId: string) => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (tokenBudget?: number) =>
       Apis.extractions.start(projectId, tokenBudget),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["extractionCandidates", projectId],
-      });
+    meta: {
+      invalidatesQuery: [["extractionCandidates", projectId]],
+      successMsg: "Extraction started",
     },
   });
+
+  return {
+    startExtraction: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useReviewCandidate = (projectId: string) => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({
       candidateId,
       action,
@@ -40,24 +46,20 @@ export const useReviewCandidate = (projectId: string) => {
         accept_after_edit?: boolean;
       };
     }) => Apis.extractions.review(projectId, candidateId, action, editData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["extractionCandidates", projectId],
-      });
-      queryClient.invalidateQueries({ queryKey: ["glossary", projectId] });
+    meta: {
+      invalidatesQuery: [
+        ["extractionCandidates", projectId],
+        ["glossary", projectId],
+      ],
     },
   });
-};
 
-export const extractionService = {
-  start: (projectId: string, tokenBudget = 3000) =>
-    Apis.extractions.start(projectId, tokenBudget),
-  listCandidates: (projectId: string, status?: string) =>
-    Apis.extractions.listCandidates(projectId, status),
-  review: (
-    projectId: string,
-    candidateId: string,
-    action: "ACCEPT" | "REJECT" | "EDIT",
-    editData?: any,
-  ) => Apis.extractions.review(projectId, candidateId, action, editData),
+  return {
+    reviewCandidate: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };

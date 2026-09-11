@@ -39,7 +39,7 @@ export function ChapterList({
   const [isRetranslateOpen, setIsRetranslateOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
-  const { mutate: retryFailed, isPending: retryingFailed } =
+  const { retryFailedChapters: retryFailed, isLoading: retryingFailed } =
     useRetryFailedChapters();
 
   const failedChapters = useMemo(

@@ -4,10 +4,9 @@ import { useState } from "react";
 import { Upload, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  glossaryService,
+  useImportGlossary,
   IGlossaryImportResult,
 } from "@/services/glossaryService";
-import { toast } from "sonner";
 
 interface GlossaryImportDialogProps {
   projectId: string;
@@ -19,27 +18,22 @@ export function GlossaryImportDialog({
   onSuccess,
 }: GlossaryImportDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState<IGlossaryImportResult | null>(null);
+  const { importGlossary, isLoading: isImporting } = useImportGlossary();
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploading(true);
     setResult(null);
 
     try {
-      const res = await glossaryService.importGlossary(projectId, file);
+      const res = await importGlossary({ projectId, file });
       setResult(res);
-      toast.success(
-        `Berhasil mengimpor ${res.imported} istilah baru (${res.updated} diperbarui)`,
-      );
       onSuccess();
-    } catch (err: any) {
-      toast.error(err?.message || "Gagal mengimpor berkas glosarium");
+    } catch {
+      // Error handled globally
     } finally {
-      setUploading(false);
       e.target.value = "";
     }
   };
@@ -89,7 +83,7 @@ export function GlossaryImportDialog({
                 id="glossary-file-input"
                 className="hidden"
                 onChange={handleFileChange}
-                disabled={uploading}
+                disabled={isImporting}
               />
               <label
                 htmlFor="glossary-file-input"
@@ -99,7 +93,7 @@ export function GlossaryImportDialog({
                   <Upload className="h-5 w-5" />
                 </div>
                 <span className="text-xs font-mono font-bold uppercase text-foreground">
-                  {uploading
+                  {isImporting
                     ? "Uploading & Parsing..."
                     : "Click to select CSV/TBX file"}
                 </span>

@@ -42,8 +42,11 @@ export function ChunkEditor({
     projectId,
     chapterId,
   );
-  const reviseMutation = useReviseChunk(projectId, chapterId);
-  const recompileMutation = useRecompileProject();
+  const { reviseChunk, isLoading: isRevising } = useReviseChunk(
+    projectId,
+    chapterId,
+  );
+  const { recompileProject, isLoading: isRecompiling } = useRecompileProject();
 
   const [editingChunkId, setEditingChunkId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
@@ -75,7 +78,7 @@ export function ChunkEditor({
     }
 
     try {
-      await reviseMutation.mutateAsync({
+      await reviseChunk({
         chunkId,
         revisedText: editText.trim(),
         comment: editComment.trim() || undefined,
@@ -91,7 +94,7 @@ export function ChunkEditor({
   const handleRecompile = async () => {
     try {
       toast.info("Recompiling EPUB with active human revisions...");
-      await recompileMutation.mutateAsync(projectId);
+      await recompileProject(projectId);
       toast.success("EPUB successfully recompiled! Ready for download.");
     } catch (err: any) {
       toast.error(err?.response?.data?.detail || "Failed to recompile EPUB");
@@ -158,10 +161,10 @@ export function ChunkEditor({
             size="sm"
             variant="default"
             onClick={handleRecompile}
-            disabled={recompileMutation.isPending}
+            disabled={isRecompiling}
             className="gap-1.5 text-xs font-bold uppercase border-2 border-border shadow-hard"
           >
-            {recompileMutation.isPending ? (
+            {isRecompiling ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Hammer className="h-3.5 w-3.5" />
@@ -297,10 +300,10 @@ export function ChunkEditor({
                             size="sm"
                             variant="lime"
                             onClick={() => handleSaveRevision(chunk.id)}
-                            disabled={reviseMutation.isPending}
+                            disabled={isRevising}
                             className="h-8 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
                           >
-                            {reviseMutation.isPending ? (
+                            {isRevising ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
                             ) : (
                               <Check className="h-3.5 w-3.5 mr-1" />

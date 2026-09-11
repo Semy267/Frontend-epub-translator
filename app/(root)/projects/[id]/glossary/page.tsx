@@ -4,7 +4,10 @@ import { use } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookMarked, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { glossaryService, useGetGlossary } from "@/services/glossaryService";
+import {
+  getGlossaryExportUrl,
+  useGetGlossary,
+} from "@/services/glossaryService";
 import { GlossaryTable } from "@/components/module/glossary/glossary-table";
 import { GlossaryImportDialog } from "@/components/module/glossary/glossary-import-dialog";
 import { AIExtractDialog } from "@/components/module/glossary/ai-extract-dialog";
@@ -16,13 +19,26 @@ export default function GlossaryPage({
   params: Promise<{ id: string }>;
 }) {
   const resolvedParams = use(params);
-
   const { entries, isLoading, refetch } = useGetGlossary(resolvedParams.id);
+
+  if (isLoading) {
+    return (
+      <div className="pt-16 min-h-screen">
+        <DemoBanner />
+        <div className="container max-w-4xl py-24 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            Loading Glossary...
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pt-16 min-h-screen">
       <DemoBanner />
-      <div className="container max-w-5xl py-8 space-y-6">
+      <div className="container max-w-4xl py-8 space-y-8">
         <div>
           <Link
             href={`/projects/${resolvedParams.id}`}
@@ -30,23 +46,12 @@ export default function GlossaryPage({
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Project
           </Link>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 bg-foreground text-background border-2 border-border shadow-hard flex items-center justify-center shrink-0">
-                <BookMarked className="h-5 w-5 text-background" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
-                  Glossary & Terminology
-                </h1>
-                <p className="font-mono text-xs text-muted-foreground">
-                  Define character names and fantasy terms to ensure consistent
-                  translation across all chapters.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 font-mono">
+          <div className="flex items-center justify-between">
+            <h1 className="text-3xl font-extrabold uppercase tracking-tight text-foreground flex items-center gap-3 font-[family-name:var(--font-space-grotesk)]">
+              <BookMarked className="h-8 w-8 text-primary" />
+              Project Glossary
+            </h1>
+            <div className="flex items-center gap-3 font-mono">
               <AIExtractDialog
                 projectId={resolvedParams.id}
                 onGlossaryUpdated={refetch}
@@ -55,10 +60,7 @@ export default function GlossaryPage({
                 projectId={resolvedParams.id}
                 onSuccess={refetch}
               />
-              <a
-                href={glossaryService.getExportUrl(resolvedParams.id, "csv")}
-                download
-              >
+              <a href={getGlossaryExportUrl(resolvedParams.id, "csv")} download>
                 <Button
                   variant="outline"
                   size="sm"
@@ -67,10 +69,7 @@ export default function GlossaryPage({
                   <Download className="h-3.5 w-3.5" /> Export CSV
                 </Button>
               </a>
-              <a
-                href={glossaryService.getExportUrl(resolvedParams.id, "tbx")}
-                download
-              >
+              <a href={getGlossaryExportUrl(resolvedParams.id, "tbx")} download>
                 <Button
                   variant="outline"
                   size="sm"

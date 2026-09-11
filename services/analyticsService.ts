@@ -15,7 +15,3 @@ export const useGetAnalytics = (projectId: string) => {
     error,
   };
 };
-
-export const analyticsService = {
-  getAnalytics: (projectId: string) => Apis.analytics.get(projectId),
-};

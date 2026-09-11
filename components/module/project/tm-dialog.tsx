@@ -13,7 +13,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CDialog from "@/components/shared/custome/c-dialog";
-import { tmService } from "@/services/tmService";
+import {
+  useImportTmx,
+  getTmExportUrl,
+  semanticSearchTM,
+} from "@/services/tmService";
 import { toast } from "sonner";
 
 interface TMDialogProps {
@@ -30,8 +34,7 @@ export function TMDialog({ projectId }: TMDialogProps) {
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<ISemanticTMResult[]>([]);
 
-  // TMX upload state
-  const [uploading, setUploading] = useState(false);
+  const { importTmx, isLoading: isImporting } = useImportTmx();
 
   const handleSearch = async () => {
     if (!query.trim()) {
@@ -40,7 +43,7 @@ export function TMDialog({ projectId }: TMDialogProps) {
     }
     setSearching(true);
     try {
-      const results = await tmService.semanticSearch(
+      const results = await semanticSearchTM(
         projectId,
         query.trim(),
         5,
@@ -50,15 +53,15 @@ export function TMDialog({ projectId }: TMDialogProps) {
       if (results.length === 0) {
         toast.info("No semantic matches found above the threshold.");
       }
-    } catch (err: any) {
-      toast.error(err?.response?.data?.detail || "Semantic search failed");
+    } catch {
+      toast.error("Semantic search failed");
     } finally {
       setSearching(false);
     }
   };
 
   const handleExportTmx = () => {
-    const url = tmService.getExportUrl(projectId, "tmx");
+    const url = getTmExportUrl(projectId, "tmx");
     window.open(url, "_blank");
   };
 
@@ -66,17 +69,12 @@ export function TMDialog({ projectId }: TMDialogProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploading(true);
     try {
-      const res = await tmService.importTmx(projectId, file);
-      toast.success(
-        `TMX Import complete! ${res.imported} new segments, ${res.updated} updated.`,
-      );
-      e.target.value = "";
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to import TMX file");
+      await importTmx({ projectId, file });
+    } catch {
+      // Error handled globally
     } finally {
-      setUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -98,56 +96,52 @@ export function TMDialog({ projectId }: TMDialogProps) {
         title="TRANSLATION MEMORY & SEMANTIC VECTORS"
         classNameTitle="font-mono text-sm font-bold uppercase tracking-tight"
       >
-        <div className="space-y-5 pt-2">
-          {/* Tabs */}
-          <div className="inline-flex w-full border-2 border-border shadow-hard bg-background divide-x-2 divide-border">
-            <button
-              type="button"
+        <div className="space-y-6">
+          <div className="flex bg-secondary/50 p-1 border-2 border-border shadow-hard">
+            <Button
+              variant={activeTab === "interop" ? "lime" : "ghost"}
               onClick={() => setActiveTab("interop")}
-              className={`flex-1 py-2 text-xs font-mono font-bold uppercase transition-colors ${
+              className={`flex-1 font-mono text-xs uppercase font-bold border-2 ${
                 activeTab === "interop"
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  ? "border-border shadow-hard"
+                  : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              TMX Standards Interop
-            </button>
-            <button
-              type="button"
+              Interop (TMX)
+            </Button>
+            <Button
+              variant={activeTab === "semantic" ? "lime" : "ghost"}
               onClick={() => setActiveTab("semantic")}
-              className={`flex-1 py-2 text-xs font-mono font-bold uppercase transition-colors ${
+              className={`flex-1 font-mono text-xs uppercase font-bold border-2 ${
                 activeTab === "semantic"
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  ? "border-border shadow-hard"
+                  : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              Semantic Vector Explorer
-            </button>
+              Semantic Search
+            </Button>
           </div>
 
           {activeTab === "interop" ? (
             <div className="space-y-4">
               <div className="p-4 border-2 border-border bg-card shadow-hard space-y-2">
                 <div className="flex items-center gap-2">
-                  <FileCode className="h-4 w-4 text-primary" />
+                  <Download className="h-4 w-4 text-primary" />
                   <h4 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider">
-                    OSCAR TMX 1.4b Export
+                    Export TMX
                   </h4>
                 </div>
                 <p className="font-mono text-xs text-muted-foreground">
-                  Export your project's Translation Memory to standard TMX
-                  format compatible with SDL Trados, MemoQ, OmegaT, and CAT
-                  tools.
+                  Download the current project's translation memory in standard
+                  TMX 1.4 format for use in OmegaT, Trados, or other CAT tools.
                 </p>
                 <div className="pt-2">
                   <Button
-                    size="sm"
-                    variant="lime"
                     onClick={handleExportTmx}
-                    className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
+                    size="sm"
+                    className="gap-2 font-mono text-xs font-bold uppercase"
                   >
-                    <Download className="h-3.5 w-3.5" />
-                    Download TMX File
+                    <Download className="h-3.5 w-3.5" /> Export .tmx
                   </Button>
                 </div>
               </div>
@@ -165,17 +159,17 @@ export function TMDialog({ projectId }: TMDialogProps) {
                 </p>
                 <div className="pt-2">
                   <label className="inline-flex items-center gap-2 px-3 py-1.5 border-2 border-border bg-background text-xs font-mono font-bold uppercase text-foreground hover:bg-secondary cursor-pointer transition-colors shadow-hard">
-                    {uploading ? (
+                    {isImporting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
                       <Upload className="h-3.5 w-3.5" />
                     )}
-                    {uploading ? "Importing TMX..." : "Choose .tmx File"}
+                    {isImporting ? "Importing TMX..." : "Choose .tmx File"}
                     <input
                       type="file"
                       accept=".tmx,.xml"
                       onChange={handleImportTmx}
-                      disabled={uploading}
+                      disabled={isImporting}
                       className="hidden"
                     />
                   </label>

@@ -4,10 +4,13 @@ import {
   isServer,
   QueryClient,
   QueryClientProvider,
+  MutationCache,
 } from "@tanstack/react-query";
+import { toast } from "sonner";
+import store from "@/store";
 
 function makeQueryClient() {
-  return new QueryClient({
+  const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
         // above 0 to avoid refetching immediately on the client
@@ -16,7 +19,64 @@ function makeQueryClient() {
         refetchOnWindowFocus: false,
       },
     },
+    mutationCache: new MutationCache({
+      onMutate: (_vars, mutation) => {
+        if (!mutation.meta?.disableGlobalLoading && !mutation.meta?.silent) {
+          store.getState().setLoading();
+        }
+      },
+      onSuccess: (data, vars, _ctx, mutation) => {
+        const { successMsg, invalidatesQuery, closeOverlay, silent } =
+          mutation.meta ?? {};
+
+        if (!silent && successMsg) {
+          const msg =
+            typeof successMsg === "function"
+              ? successMsg(data, vars)
+              : successMsg;
+          if (msg) toast.success(msg);
+        }
+
+        if (invalidatesQuery) {
+          const keys =
+            typeof invalidatesQuery === "function"
+              ? invalidatesQuery(data, vars)
+              : invalidatesQuery;
+
+          keys.forEach((key) => {
+            queryClient.invalidateQueries({ queryKey: key, exact: false });
+          });
+        }
+
+        if (closeOverlay) {
+          store.getState().closeOverlay();
+        }
+      },
+      onError: (err: any, vars, _ctx, mutation) => {
+        if (mutation.meta?.silent) return;
+
+        const apiMsg =
+          err?.response?.data?.detail ||
+          err?.response?.data?.message ||
+          err?.message;
+
+        const fallback = mutation.meta?.errorMsg;
+        const msg =
+          (typeof fallback === "function" ? fallback(err, vars) : fallback) ||
+          apiMsg ||
+          "An error occurred";
+
+        toast.error(msg);
+      },
+      onSettled: (_data, _error, _vars, _ctx, mutation) => {
+        if (!mutation.meta?.disableGlobalLoading && !mutation.meta?.silent) {
+          store.getState().clearLoading();
+        }
+      },
+    }),
   });
+
+  return queryClient;
 }
 
 let browserQueryClient: QueryClient | undefined = undefined;

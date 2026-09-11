@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
 
 export interface IGlossaryImportResult {
@@ -18,8 +18,7 @@ export const useGetGlossary = (projectId: string) => {
 };
 
 export const useAddGlossaryEntry = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({
       projectId,
       data,
@@ -32,15 +31,25 @@ export const useAddGlossaryEntry = () => {
         enabled?: boolean;
       };
     }) => Apis.glossary.add(projectId, data),
-    onSuccess: (_, { projectId }) => {
-      queryClient.invalidateQueries({ queryKey: ["glossary", projectId] });
+    meta: {
+      invalidatesQuery: (_, { projectId }) => [["glossary", projectId]],
+      successMsg: "Term added",
+      closeOverlay: true,
     },
   });
+
+  return {
+    addGlossaryEntry: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useUpdateGlossaryEntry = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({
       entryId,
       projectId,
@@ -50,15 +59,25 @@ export const useUpdateGlossaryEntry = () => {
       projectId: string;
       data: Partial<IGlossaryEntry>;
     }) => Apis.glossary.update(entryId, data),
-    onSuccess: (_, { projectId }) => {
-      queryClient.invalidateQueries({ queryKey: ["glossary", projectId] });
+    meta: {
+      invalidatesQuery: (_, { projectId }) => [["glossary", projectId]],
+      successMsg: "Term updated",
+      closeOverlay: true,
     },
   });
+
+  return {
+    updateGlossaryEntry: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useDeleteGlossaryEntry = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({
       entryId,
       projectId,
@@ -66,34 +85,44 @@ export const useDeleteGlossaryEntry = () => {
       entryId: string;
       projectId: string;
     }) => Apis.glossary.delete(entryId),
-    onSuccess: (_, { projectId }) => {
-      queryClient.invalidateQueries({ queryKey: ["glossary", projectId] });
+    meta: {
+      invalidatesQuery: (_, { projectId }) => [["glossary", projectId]],
+      successMsg: "Term deleted",
     },
   });
+
+  return {
+    deleteGlossaryEntry: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useImportGlossary = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({ projectId, file }: { projectId: string; file: File }) =>
       Apis.glossary.import(projectId, file),
-    onSuccess: (_, { projectId }) => {
-      queryClient.invalidateQueries({ queryKey: ["glossary", projectId] });
+    meta: {
+      invalidatesQuery: (_, { projectId }) => [["glossary", projectId]],
+      successMsg: "Glossary imported successfully",
+      closeOverlay: true,
     },
   });
+
+  return {
+    importGlossary: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
-export const glossaryService = {
-  listEntries: (projectId: string) => Apis.glossary.list(projectId),
-  addEntry: (
-    projectId: string,
-    data: Parameters<typeof Apis.glossary.add>[1],
-  ) => Apis.glossary.add(projectId, data),
-  updateEntry: (entryId: string, data: Partial<IGlossaryEntry>) =>
-    Apis.glossary.update(entryId, data),
-  deleteEntry: (entryId: string) => Apis.glossary.delete(entryId),
-  getExportUrl: (projectId: string, format: "csv" | "json" | "tbx" = "csv") =>
-    Apis.glossary.getExportUrl(projectId, format),
-  importGlossary: (projectId: string, file: File) =>
-    Apis.glossary.import(projectId, file),
-};
+export const getGlossaryExportUrl = (
+  projectId: string,
+  format: "csv" | "json" | "tbx" = "csv",
+) => Apis.glossary.getExportUrl(projectId, format);

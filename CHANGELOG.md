@@ -5,6 +5,7 @@ all notable changes to this project will be documented in this file.
 # [1.5.2] - 2026-09-11
 
 - (refactor) - Standardized all project mutations and queries to TanStack React Query hooks (`useCreateProject`, `useUploadEpub`, `useUpdateProject`, `useGetChapterPreview`, `useRecompileProject`) and removed deprecated `projectService` object.
+- (refactor) - Centralized global loading, toast notifications, and query invalidation using custom `MutationCache` and `mutation.meta` across all services (`projectService`, `glossaryService`, `jobService`, `revisionService`, `extractionService`), removing redundant `useQueryClient` and `toast` calls from UI components.
 
 # [1.5.1] - 2026-09-11
 

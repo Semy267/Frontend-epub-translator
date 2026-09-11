@@ -13,8 +13,7 @@ import { toast } from "sonner";
 
 export default function NewProjectPage() {
   const router = useRouter();
-  const createProjectMutation = useCreateProject();
-  const loading = createProjectMutation.isPending;
+  const { createProject, isLoading: loading } = useCreateProject();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -31,7 +30,7 @@ export default function NewProjectPage() {
     }
 
     try {
-      const project = await createProjectMutation.mutateAsync({
+      const project = await createProject({
         name: name.trim(),
         description: description.trim() || undefined,
         source_language: sourceLang,
@@ -40,10 +39,9 @@ export default function NewProjectPage() {
         custom_instructions: customInstructions.trim() || undefined,
       });
 
-      toast.success("Project created! Now upload your EPUB.");
       router.push(`/projects/${project.id}`);
     } catch {
-      toast.error("Failed to create project");
+      // Error handled globally
     }
   };
 

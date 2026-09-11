@@ -5,7 +5,11 @@ import { Plus, Trash2, Edit2, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { glossaryService } from "@/services/glossaryService";
+import {
+  useAddGlossaryEntry,
+  useUpdateGlossaryEntry,
+  useDeleteGlossaryEntry,
+} from "@/services/glossaryService";
 import { toast } from "sonner";
 
 interface GlossaryTableProps {
@@ -19,6 +23,10 @@ export function GlossaryTable({
   entries,
   onRefresh,
 }: GlossaryTableProps) {
+  const { addGlossaryEntry } = useAddGlossaryEntry();
+  const { updateGlossaryEntry } = useUpdateGlossaryEntry();
+  const { deleteGlossaryEntry } = useDeleteGlossaryEntry();
+
   const [adding, setAdding] = useState(false);
   const [sourceTerm, setSourceTerm] = useState("");
   const [targetTerm, setTargetTerm] = useState("");
@@ -36,41 +44,44 @@ export function GlossaryTable({
     }
 
     try {
-      await glossaryService.addEntry(projectId, {
-        source_term: sourceTerm.trim(),
-        target_term: targetTerm.trim(),
-        description: description.trim() || undefined,
-        enabled: true,
+      await addGlossaryEntry({
+        projectId,
+        data: {
+          source_term: sourceTerm.trim(),
+          target_term: targetTerm.trim(),
+          description: description.trim() || undefined,
+          enabled: true,
+        },
       });
-      toast.success("Glossary term added");
       setSourceTerm("");
       setTargetTerm("");
       setDescription("");
       setAdding(false);
       onRefresh();
-    } catch (err: any) {
-      toast.error("Failed to add glossary term");
+    } catch {
+      // Error handled globally
     }
   };
 
   const handleToggle = async (entry: IGlossaryEntry) => {
     try {
-      await glossaryService.updateEntry(entry.id, {
-        enabled: !entry.enabled,
+      await updateGlossaryEntry({
+        entryId: entry.id,
+        projectId,
+        data: { enabled: !entry.enabled },
       });
       onRefresh();
-    } catch (err) {
-      toast.error("Failed to update status");
+    } catch {
+      // Error handled globally
     }
   };
 
   const handleDelete = async (id: string) => {
     try {
-      await glossaryService.deleteEntry(id);
-      toast.success("Term deleted");
+      await deleteGlossaryEntry({ entryId: id, projectId });
       onRefresh();
-    } catch (err) {
-      toast.error("Failed to delete term");
+    } catch {
+      // Error handled globally
     }
   };
 
@@ -83,16 +94,19 @@ export function GlossaryTable({
 
   const saveEditing = async (id: string) => {
     try {
-      await glossaryService.updateEntry(id, {
-        source_term: editSource.trim(),
-        target_term: editTarget.trim(),
-        description: editDesc.trim() || undefined,
+      await updateGlossaryEntry({
+        entryId: id,
+        projectId,
+        data: {
+          source_term: editSource.trim(),
+          target_term: editTarget.trim(),
+          description: editDesc.trim() || undefined,
+        },
       });
-      toast.success("Term updated");
       setEditingId(null);
       onRefresh();
-    } catch (err) {
-      toast.error("Failed to update term");
+    } catch {
+      // Error handled globally
     }
   };
 

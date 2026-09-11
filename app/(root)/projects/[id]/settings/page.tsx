@@ -27,8 +27,7 @@ export default function ProjectSettingsPage({
 }) {
   const resolvedParams = use(params);
   const router = useRouter();
-  const updateProjectMutation = useUpdateProject();
-  const saving = updateProjectMutation.isPending;
+  const { updateProject, isLoading: saving } = useUpdateProject();
 
   const { project, isLoading } = useGetProject(resolvedParams.id);
 
@@ -121,15 +120,14 @@ export default function ProjectSettingsPage({
         payload.api_key = apiKey.trim();
       }
 
-      await updateProjectMutation.mutateAsync({
+      await updateProject({
         id: resolvedParams.id,
         data: payload,
       });
 
-      toast.success("Settings saved successfully!");
       router.push(`/projects/${resolvedParams.id}`);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.detail || "Failed to save settings");
+    } catch {
+      // Error handled globally
     }
   };
 

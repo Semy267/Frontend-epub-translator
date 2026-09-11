@@ -14,9 +14,8 @@ interface EpubUploadProps {
 
 export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
   const { isGuest } = useAuth();
-  const uploadEpubMutation = useUploadEpub();
+  const { uploadEpub, isLoading: uploading } = useUploadEpub();
   const [isDragging, setIsDragging] = useState(false);
-  const uploading = uploadEpubMutation.isPending;
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -48,16 +47,13 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
     }
 
     try {
-      const updatedProject = await uploadEpubMutation.mutateAsync({
+      const updatedProject = await uploadEpub({
         id: projectId,
         file: selectedFile,
       });
-      toast.success("EPUB uploaded and analyzed successfully!");
       onUploadSuccess(updatedProject);
-    } catch (err: any) {
-      toast.error(
-        err?.response?.data?.detail || "Failed to upload and parse EPUB",
-      );
+    } catch {
+      // Error handled globally
     }
   };
 

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
 
 export const useGetProjects = (params?: {
@@ -41,8 +41,7 @@ export const useGetChapterPreview = (projectId: string, chapterId: string) => {
 };
 
 export const useCreateProject = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (data: {
       name: string;
       description?: string;
@@ -51,44 +50,82 @@ export const useCreateProject = () => {
       submit_kind?: string;
       custom_instructions?: string;
     }) => Apis.projects.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+    meta: {
+      invalidatesQuery: [["projects"]],
+      successMsg: "Project created successfully",
     },
   });
+
+  return {
+    createProject: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useUpdateProject = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<IProject> }) =>
       Apis.projects.update(id, data),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: ["project", id] });
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+    meta: {
+      invalidatesQuery: (_, { id }) => [["project", id], ["projects"]],
+      successMsg: "Project updated",
     },
   });
+
+  return {
+    updateProject: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useDeleteProject = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (id: string) => Apis.projects.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+    meta: {
+      invalidatesQuery: [["projects"]],
+      successMsg: "Project deleted",
     },
   });
+
+  return {
+    deleteProject: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useUploadEpub = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({ id, file }: { id: string; file: File }) =>
       Apis.projects.uploadEpub(id, file),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: ["project", id] });
-      queryClient.invalidateQueries({ queryKey: ["chapters", id] });
+    meta: {
+      invalidatesQuery: (_, { id }) => [
+        ["project", id],
+        ["chapters", id],
+      ],
+      successMsg: "EPUB uploaded successfully",
     },
   });
+
+  return {
+    uploadEpub: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useGetProjectRuns = (projectId: string) => {
@@ -101,8 +138,7 @@ export const useGetProjectRuns = (projectId: string) => {
 };
 
 export const useRetranslateChapters = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({
       projectId,
       payload,
@@ -110,18 +146,29 @@ export const useRetranslateChapters = () => {
       projectId: string;
       payload: IRetranslateChaptersPayload;
     }) => Apis.projects.retranslateChapters(projectId, payload),
-    onSuccess: (_, { projectId }) => {
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    meta: {
+      invalidatesQuery: (_, { projectId }) => [
+        ["project", projectId],
+        ["chapters", projectId],
+        ["jobs", projectId],
+        ["runs", projectId],
+      ],
+      successMsg: "Re-translation started",
     },
   });
+
+  return {
+    retranslateChapters: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useRetryFailedChapters = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({
       projectId,
       payload,
@@ -129,39 +176,73 @@ export const useRetryFailedChapters = () => {
       projectId: string;
       payload?: IRetryFailedChaptersPayload;
     }) => Apis.projects.retryFailedChapters(projectId, payload),
-    onSuccess: (_, { projectId }) => {
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    meta: {
+      invalidatesQuery: (_, { projectId }) => [
+        ["project", projectId],
+        ["chapters", projectId],
+        ["jobs", projectId],
+        ["runs", projectId],
+      ],
+      successMsg: "Retrying failed chapters",
     },
   });
+
+  return {
+    retryFailedChapters: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useResumeTranslation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (projectId: string) => Apis.projects.resume(projectId),
-    onSuccess: (_, projectId) => {
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    meta: {
+      invalidatesQuery: (_, projectId) => [
+        ["project", projectId],
+        ["chapters", projectId],
+        ["jobs", projectId],
+        ["runs", projectId],
+      ],
+      successMsg: "Translation resumed",
     },
   });
+
+  return {
+    resumeTranslation: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const useRecompileProject = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (projectId: string) => Apis.projects.recompile(projectId),
-    onSuccess: (_, projectId) => {
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    meta: {
+      invalidatesQuery: (_, projectId) => [
+        ["project", projectId],
+        ["chapters", projectId],
+        ["jobs", projectId],
+        ["runs", projectId],
+      ],
+      successMsg: "EPUB recompiled successfully",
     },
   });
+
+  return {
+    recompileProject: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
 };
 
 export const getProjectDownloadUrl = (id: string) =>
