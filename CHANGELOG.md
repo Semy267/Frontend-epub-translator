@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.2] - 2026-09-11
+
+- (refactor) - Standardized all project mutations and queries to TanStack React Query hooks (`useCreateProject`, `useUploadEpub`, `useUpdateProject`, `useGetChapterPreview`, `useRecompileProject`) and deprecated raw static service calls.
+
 # [1.5.1] - 2026-09-11
 
 - (docs) - Added backend security hardening specification and implementation plan covering brute force, JWT verification, and SQL/upload protections.

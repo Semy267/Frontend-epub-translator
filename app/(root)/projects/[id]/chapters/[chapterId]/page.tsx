@@ -1,7 +1,6 @@
 "use client";
 
 import { use, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,7 +10,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { projectService } from "@/services/projectService";
+import { useGetChapterPreview } from "@/services/projectService";
 import { ChunkEditor } from "@/components/module/project/chunk-editor";
 import { DemoBanner } from "@/components/shared/demo-banner";
 
@@ -22,18 +21,10 @@ export default function ChapterPreviewPage({
 }) {
   const resolvedParams = use(params);
 
-  const {
-    data: preview,
-    isLoading,
-    error,
-  } = useQuery<IChapterPreview>({
-    queryKey: ["chapterPreview", resolvedParams.id, resolvedParams.chapterId],
-    queryFn: () =>
-      projectService.previewChapter(
-        resolvedParams.id,
-        resolvedParams.chapterId,
-      ),
-  });
+  const { preview, isLoading, error } = useGetChapterPreview(
+    resolvedParams.id,
+    resolvedParams.chapterId,
+  );
 
   const [activeTab, setActiveTab] = useState<"editor" | "visual">("editor");
 

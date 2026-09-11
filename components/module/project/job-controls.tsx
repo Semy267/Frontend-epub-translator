@@ -11,7 +11,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { jobService } from "@/services/jobService";
-import { projectService } from "@/services/projectService";
+import {
+  useRecompileProject,
+  getProjectDownloadUrl,
+} from "@/services/projectService";
 import { toast } from "sonner";
 
 interface JobControlsProps {
@@ -26,6 +29,7 @@ export function JobControls({
   onJobUpdate,
 }: JobControlsProps) {
   const [loading, setLoading] = useState(false);
+  const recompileMutation = useRecompileProject();
 
   const handleStart = async () => {
     setLoading(true);
@@ -100,7 +104,7 @@ export function JobControls({
   };
 
   const handleDownload = () => {
-    const url = projectService.getDownloadUrl(project.id);
+    const url = getProjectDownloadUrl(project.id);
     window.open(url, "_blank");
   };
 
@@ -171,7 +175,7 @@ export function JobControls({
               setLoading(true);
               try {
                 toast.info("Recompiling EPUB with latest revisions...");
-                await projectService.recompile(project.id);
+                await recompileMutation.mutateAsync(project.id);
                 toast.success("EPUB recompiled successfully!");
                 onJobUpdate();
               } catch (err: any) {
@@ -184,13 +188,9 @@ export function JobControls({
             }}
             disabled={loading}
             variant="outline"
-            className="gap-2 border-2 border-border shadow-hard"
+            className="gap-2 border-2 border-border"
           >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Hammer className="h-4 w-4" />
-            )}
+            <Hammer className="h-4 w-4" />
             Recompile EPUB
           </Button>
           <Button

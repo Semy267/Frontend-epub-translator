@@ -24,7 +24,7 @@ import {
   useGetChunkRevisions,
   useRecompileProject,
 } from "@/services/revisionService";
-import { projectService } from "@/services/projectService";
+import { getProjectDownloadUrl } from "@/services/projectService";
 import { toast } from "sonner";
 
 interface ChunkEditorProps {
@@ -99,7 +99,7 @@ export function ChunkEditor({
   };
 
   const handleDownload = () => {
-    const url = projectService.getDownloadUrl(projectId);
+    const url = getProjectDownloadUrl(projectId);
     window.open(url, "_blank");
   };
 

@@ -151,6 +151,25 @@ export const useResumeTranslation = () => {
   });
 };
 
+export const useRecompileProject = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (projectId: string) => Apis.projects.recompile(projectId),
+    onSuccess: (_, projectId) => {
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
+    },
+  });
+};
+
+export const getProjectDownloadUrl = (id: string) =>
+  Apis.projects.getDownloadUrl(id);
+
+/**
+ * @deprecated Prefer using TanStack Query hooks (e.g. useGetProject, useUpdateProject) or getProjectDownloadUrl directly.
+ */
 export const projectService = {
   createProject: (data: Parameters<typeof Apis.projects.create>[0]) =>
     Apis.projects.create(data),

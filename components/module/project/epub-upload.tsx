@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import { Upload, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { projectService } from "@/services/projectService";
+import { useUploadEpub } from "@/services/projectService";
 import { toast } from "sonner";
 import { useAuth } from "@/components/shared/auth/auth-context";
 
@@ -14,8 +14,9 @@ interface EpubUploadProps {
 
 export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
   const { isGuest } = useAuth();
+  const uploadEpubMutation = useUploadEpub();
   const [isDragging, setIsDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const uploading = uploadEpubMutation.isPending;
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -46,20 +47,17 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
       return;
     }
 
-    setUploading(true);
     try {
-      const updatedProject = await projectService.uploadEpub(
-        projectId,
-        selectedFile,
-      );
+      const updatedProject = await uploadEpubMutation.mutateAsync({
+        id: projectId,
+        file: selectedFile,
+      });
       toast.success("EPUB uploaded and analyzed successfully!");
       onUploadSuccess(updatedProject);
     } catch (err: any) {
       toast.error(
         err?.response?.data?.detail || "Failed to upload and parse EPUB",
       );
-    } finally {
-      setUploading(false);
     }
   };
 

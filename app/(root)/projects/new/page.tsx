@@ -7,13 +7,14 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Textarea from "@/components/ui/textarea";
-import { projectService } from "@/services/projectService";
+import { useCreateProject } from "@/services/projectService";
 import { DemoBanner } from "@/components/shared/demo-banner";
 import { toast } from "sonner";
 
 export default function NewProjectPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const createProjectMutation = useCreateProject();
+  const loading = createProjectMutation.isPending;
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -29,9 +30,8 @@ export default function NewProjectPage() {
       return;
     }
 
-    setLoading(true);
     try {
-      const project = await projectService.createProject({
+      const project = await createProjectMutation.mutateAsync({
         name: name.trim(),
         description: description.trim() || undefined,
         source_language: sourceLang,
@@ -42,10 +42,8 @@ export default function NewProjectPage() {
 
       toast.success("Project created! Now upload your EPUB.");
       router.push(`/projects/${project.id}`);
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to create project");
-    } finally {
-      setLoading(false);
     }
   };
 

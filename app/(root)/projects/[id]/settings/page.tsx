@@ -1,7 +1,6 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -17,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Textarea from "@/components/ui/textarea";
 import { CSwitch } from "@/components/shared/custome/c-switcher";
-import { projectService } from "@/services/projectService";
+import { useGetProject, useUpdateProject } from "@/services/projectService";
 import { DemoBanner } from "@/components/shared/demo-banner";
 import { toast } from "sonner";
 
@@ -28,12 +27,10 @@ export default function ProjectSettingsPage({
 }) {
   const resolvedParams = use(params);
   const router = useRouter();
-  const [saving, setSaving] = useState(false);
+  const updateProjectMutation = useUpdateProject();
+  const saving = updateProjectMutation.isPending;
 
-  const { data: project, isLoading } = useQuery<IProject>({
-    queryKey: ["project", resolvedParams.id],
-    queryFn: () => projectService.getProject(resolvedParams.id),
-  });
+  const { project, isLoading } = useGetProject(resolvedParams.id);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -102,7 +99,6 @@ export default function ProjectSettingsPage({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
 
     try {
       const payload: any = {
@@ -125,14 +121,15 @@ export default function ProjectSettingsPage({
         payload.api_key = apiKey.trim();
       }
 
-      await projectService.updateProject(resolvedParams.id, payload);
+      await updateProjectMutation.mutateAsync({
+        id: resolvedParams.id,
+        data: payload,
+      });
 
       toast.success("Settings saved successfully!");
       router.push(`/projects/${resolvedParams.id}`);
     } catch (err: any) {
       toast.error(err?.response?.data?.detail || "Failed to save settings");
-    } finally {
-      setSaving(false);
     }
   };
 

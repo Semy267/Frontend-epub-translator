@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Book, ChevronRight, Download, Globe, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { projectService } from "@/services/projectService";
+import { getProjectDownloadUrl } from "@/services/projectService";
 
 interface ProjectCardProps {
   project: IProject;
@@ -62,7 +62,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const handleDownload = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const url = projectService.getDownloadUrl(project.id);
+    const url = getProjectDownloadUrl(project.id);
     window.open(url, "_blank");
   };
 
