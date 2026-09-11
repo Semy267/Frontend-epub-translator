@@ -4,7 +4,7 @@ all notable changes to this project will be documented in this file.
 
 # [1.5.2] - 2026-09-11
 
-- (refactor) - Standardized all project mutations and queries to TanStack React Query hooks (`useCreateProject`, `useUploadEpub`, `useUpdateProject`, `useGetChapterPreview`, `useRecompileProject`) and deprecated raw static service calls.
+- (refactor) - Standardized all project mutations and queries to TanStack React Query hooks (`useCreateProject`, `useUploadEpub`, `useUpdateProject`, `useGetChapterPreview`, `useRecompileProject`) and removed deprecated `projectService` object.
 
 # [1.5.1] - 2026-09-11
 

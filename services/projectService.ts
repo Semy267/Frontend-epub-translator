@@ -166,33 +166,3 @@ export const useRecompileProject = () => {
 
 export const getProjectDownloadUrl = (id: string) =>
   Apis.projects.getDownloadUrl(id);
-
-/**
- * @deprecated Prefer using TanStack Query hooks (e.g. useGetProject, useUpdateProject) or getProjectDownloadUrl directly.
- */
-export const projectService = {
-  createProject: (data: Parameters<typeof Apis.projects.create>[0]) =>
-    Apis.projects.create(data),
-  listProjects: (params?: Parameters<typeof Apis.projects.list>[0]) =>
-    Apis.projects.list(params),
-  getProject: (id: string) => Apis.projects.get(id),
-  updateProject: (id: string, data: Partial<IProject>) =>
-    Apis.projects.update(id, data),
-  deleteProject: (id: string) => Apis.projects.delete(id),
-  uploadEpub: (id: string, file: File) => Apis.projects.uploadEpub(id, file),
-  listChapters: (id: string) => Apis.projects.listChapters(id),
-  previewChapter: (projectId: string, chapterId: string) =>
-    Apis.projects.previewChapter(projectId, chapterId),
-  recompile: (id: string) => Apis.projects.recompile(id),
-  retranslateChapters: (
-    projectId: string,
-    payload: IRetranslateChaptersPayload,
-  ) => Apis.projects.retranslateChapters(projectId, payload),
-  retryFailedChapters: (
-    projectId: string,
-    payload?: IRetryFailedChaptersPayload,
-  ) => Apis.projects.retryFailedChapters(projectId, payload),
-  resume: (projectId: string) => Apis.projects.resume(projectId),
-  listRuns: (projectId: string) => Apis.projects.listRuns(projectId),
-  getDownloadUrl: (id: string) => Apis.projects.getDownloadUrl(id),
-};
