@@ -6,6 +6,7 @@ all notable changes to this project will be documented in this file.
 
 - (docs) - Added backend security hardening specification and implementation plan covering brute force, JWT verification, and SQL/upload protections.
 - (docs) - Added Telegram bot command menu (setMyCommands) and interactive inline keyboard button project list specification.
+- (chore) - Applied database migration 0012 and consolidated production project ownership under Super Admin.
 
 # [1.5.0] - 2026-09-10
 
