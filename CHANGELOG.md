@@ -2,6 +2,12 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.3] - 2026-09-14
+
+- (feat) - Revamped landing page with snappy Neo-Brutalist scroll animations using `framer-motion` (`NeoReveal`, `NeoStaggerContainer`, `NeoCardMotion`).
+- (feat) - Replaced static Hero illustration with interactive dual-panel `HeroSimulation` showing live EPUB translation flow with genre samples.
+- (refactor) - Streamlined and focused all landing page copy strictly on authentic EPUB book translation capabilities and format preservation.
+
 # [1.5.2] - 2026-09-11
 
 - (refactor) - Standardized all project mutations and queries to TanStack React Query hooks (`useCreateProject`, `useUploadEpub`, `useUpdateProject`, `useGetChapterPreview`, `useRecompileProject`) and removed deprecated `projectService` object.
