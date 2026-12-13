@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.4] - 2026-12-13
+
+- (docs) - Updated `README.md` into Indonesian with clearer feature overview, tech stack, local development, and Vercel deployment instructions.
+
 # [1.5.3] - 2026-09-14
 
 - (feat) - Revamped landing page with snappy Neo-Brutalist scroll animations using `framer-motion` (`NeoReveal`, `NeoStaggerContainer`, `NeoCardMotion`).
