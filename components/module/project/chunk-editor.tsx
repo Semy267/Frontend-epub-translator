@@ -24,7 +24,7 @@ import {
   useGetChunkRevisions,
   useRecompileProject,
 } from "@/services/revisionService";
-import { getProjectDownloadUrl } from "@/services/projectService";
+import { downloadProjectEpub } from "@/services/projectService";
 import { toast } from "sonner";
 
 interface ChunkEditorProps {
@@ -101,9 +101,12 @@ export function ChunkEditor({
     }
   };
 
-  const handleDownload = () => {
-    const url = getProjectDownloadUrl(projectId);
-    window.open(url, "_blank");
+  const handleDownload = async () => {
+    try {
+      await downloadProjectEpub(projectId);
+    } catch {
+      toast.error("Failed to download translated EPUB");
+    }
   };
 
   const getStatusBadge = (status: string, qualityStatus?: string) => {

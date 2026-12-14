@@ -13,11 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CDialog from "@/components/shared/custome/c-dialog";
-import {
-  useImportTmx,
-  getTmExportUrl,
-  semanticSearchTM,
-} from "@/services/tmService";
+import { useImportTmx, semanticSearchTM } from "@/services/tmService";
+import { Http } from "@/configs/http/http-method";
 import { toast } from "sonner";
 
 interface TMDialogProps {
@@ -60,9 +57,15 @@ export function TMDialog({ projectId }: TMDialogProps) {
     }
   };
 
-  const handleExportTmx = () => {
-    const url = getTmExportUrl(projectId, "tmx");
-    window.open(url, "_blank");
+  const handleExportTmx = async () => {
+    try {
+      await Http.download(
+        `/api/projects/${projectId}/tm/export?format=tmx`,
+        `project_${projectId}.tmx`,
+      );
+    } catch {
+      toast.error("Failed to export TMX");
+    }
   };
 
   const handleImportTmx = async (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Book, ChevronRight, Download, Globe, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getProjectDownloadUrl } from "@/services/projectService";
+import { downloadProjectEpub } from "@/services/projectService";
+import { toast } from "sonner";
 
 interface ProjectCardProps {
   project: IProject;
@@ -59,11 +60,14 @@ export function ProjectCard({ project }: ProjectCardProps) {
     }
   };
 
-  const handleDownload = (e: React.MouseEvent) => {
+  const handleDownload = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const url = getProjectDownloadUrl(project.id);
-    window.open(url, "_blank");
+    try {
+      await downloadProjectEpub(project.id, project.original_filename);
+    } catch {
+      toast.error("Failed to download translated EPUB");
+    }
   };
 
   return (

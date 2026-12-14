@@ -2,6 +2,11 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.5] - 2026-12-14
+
+- (fix) - Replaced `window.open` EPUB and TMX export/download handlers with authenticated `Http.download` blob requests so `Authorization` headers are sent properly.
+- (refactor) - Removed the AI Provider & BYOK Credentials section from Project Settings to preserve server-side NVIDIA NIM configuration.
+
 # [1.5.4] - 2026-12-13
 
 - (docs) - Updated `README.md` into Indonesian with clearer feature overview, tech stack, local development, and Vercel deployment instructions.

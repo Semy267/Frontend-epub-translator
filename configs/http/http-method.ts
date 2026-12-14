@@ -6,6 +6,24 @@ export class Http {
     return response?.data;
   }
 
+  static async download(url: string, fallbackFilename: string) {
+    const response = await Base.get<Blob>(url, { responseType: "blob" });
+    const disposition = response.headers?.["content-disposition"] as
+      | string
+      | undefined;
+    const match = disposition?.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] || fallbackFilename;
+
+    const blobUrl = window.URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(blobUrl);
+  }
+
   static async post<T>(url: string, data: unknown, options?: any) {
     const response = await Base.post<T>(url, data, options);
     return response?.data;

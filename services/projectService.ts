@@ -1,5 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
+import { Http } from "@/configs/http/http-method";
 
 export const useGetProjects = (params?: {
   limit?: number;
@@ -247,3 +248,12 @@ export const useRecompileProject = () => {
 
 export const getProjectDownloadUrl = (id: string) =>
   Apis.projects.getDownloadUrl(id);
+
+export const downloadProjectEpub = (
+  id: string,
+  originalFilename?: string | null,
+) =>
+  Http.download(
+    `/api/projects/${id}/download`,
+    `translated_${originalFilename || "book.epub"}`,
+  );

@@ -17,7 +17,7 @@ import {
 } from "@/services/jobService";
 import {
   useRecompileProject,
-  getProjectDownloadUrl,
+  downloadProjectEpub,
 } from "@/services/projectService";
 import { toast } from "sonner";
 
@@ -73,9 +73,12 @@ export function JobControls({
     }
   };
 
-  const handleDownload = () => {
-    const url = getProjectDownloadUrl(project.id);
-    window.open(url, "_blank");
+  const handleDownload = async () => {
+    try {
+      await downloadProjectEpub(project.id, project.original_filename);
+    } catch {
+      toast.error("Failed to download translated EPUB");
+    }
   };
 
   const isCompleted = project.status === "COMPLETED";
