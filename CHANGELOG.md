@@ -2,6 +2,11 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.7] - 2026-12-15
+
+- (feat) - Added `/library` page and `BookCover` component for completed EPUB translations with automatic cover extraction and manual cover upload.
+- (feat) - Redesigned `NovelReader` with a clean **Read | Edit** mode switcher separating distraction-free reading from inline editing tools.
+
 # [1.5.6] - 2026-12-15
 
 - (feat) - Added dedicated in-browser EPUB Reader view (`/projects/[id]/read`) with search, term replacement, reading state persistence, and export support.

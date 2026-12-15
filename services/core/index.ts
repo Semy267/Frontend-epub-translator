@@ -77,6 +77,14 @@ export const Apis = {
 
     getDownloadUrl: (id: string) =>
       `${configs.API_BASE}/api/projects/${id}/download`,
+
+    fetchCoverBlob: (id: string) => Http.getBlob(`/api/projects/${id}/cover`),
+
+    uploadCover: (id: string, file: File) =>
+      Http.postForm<IProject>(`/api/projects/${id}/cover`, { file }),
+
+    extractCover: (id: string) =>
+      Http.post<IProject>(`/api/projects/${id}/cover/extract`, {}),
   },
 
   revisions: {
@@ -274,5 +282,35 @@ export const Apis = {
 
     getExportUrl: (projectId: string, format: "txt" | "md" | "html" = "md") =>
       `${configs.API_BASE}/api/projects/${projectId}/export?format=${format}`,
+  },
+
+  images: {
+    list: (projectId: string) =>
+      Http.get<IProjectImageItem[]>(`/api/projects/${projectId}/images`),
+
+    getMeta: (projectId: string, path: string) =>
+      Http.get<IImageTranslateResponse>(
+        `/api/projects/${projectId}/images/meta`,
+        { path },
+      ),
+
+    getFileUrl: (
+      projectId: string,
+      path: string,
+      variant: "original" | "translated" = "original",
+    ) =>
+      `${configs.API_BASE}/api/projects/${projectId}/images/file?path=${encodeURIComponent(path)}&variant=${variant}`,
+
+    translate: (projectId: string, path: string) =>
+      Http.post<IImageTranslateResponse>(
+        `/api/projects/${projectId}/images/translate`,
+        { path },
+      ),
+
+    compose: (projectId: string, path: string, blocks: IImageTextBlock[]) =>
+      Http.post<IImageTranslateResponse>(
+        `/api/projects/${projectId}/images/compose`,
+        { path, blocks },
+      ),
   },
 };

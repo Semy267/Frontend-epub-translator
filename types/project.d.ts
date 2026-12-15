@@ -19,6 +19,8 @@ declare interface IProject {
   source_file_path?: string | null;
   output_file_path?: string | null;
   cache_dir_path?: string | null;
+  cover_image_path?: string | null;
+  has_cover?: boolean;
   llm_provider?: string;
   llm_model?: string | null;
   custom_api_base?: string | null;
@@ -259,4 +261,30 @@ declare interface IReaderState {
   last_chunk_index?: number | null;
   bookmarks: IBookmarkItem[];
   preferences: IReaderPreferences;
+}
+
+declare interface IProjectImageItem {
+  path: string;
+  filename: string;
+  size: number;
+  has_translated: boolean;
+  blocks_count: number;
+}
+
+declare interface IImageTextBlock {
+  src: string;
+  dst: string;
+  box: number[];
+  decorative: boolean;
+  color: string;
+  stroke?: string | null;
+  font: string;
+  bold: boolean;
+  align: string;
+}
+
+declare interface IImageTranslateResponse {
+  path: string;
+  blocks: IImageTextBlock[];
+  has_translated: boolean;
 }

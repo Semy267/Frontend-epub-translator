@@ -42,6 +42,12 @@ export default function Navbar() {
                   Projects
                 </Link>
                 <Link
+                  href="/library"
+                  className="hover:text-primary hover:underline underline-offset-4 transition-colors"
+                >
+                  Library
+                </Link>
+                <Link
                   href="/projects/new"
                   className="hover:text-primary hover:underline underline-offset-4 transition-colors"
                 >

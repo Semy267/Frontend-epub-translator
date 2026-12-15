@@ -6,6 +6,11 @@ export class Http {
     return response?.data;
   }
 
+  static async getBlob(url: string) {
+    const response = await Base.get<Blob>(url, { responseType: "blob" });
+    return response?.data;
+  }
+
   static async download(url: string, fallbackFilename: string) {
     const response = await Base.get<Blob>(url, { responseType: "blob" });
     const disposition = response.headers?.["content-disposition"] as

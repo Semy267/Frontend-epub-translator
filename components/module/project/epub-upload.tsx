@@ -20,8 +20,11 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = (file: File) => {
-    if (!file.name.toLowerCase().endsWith(".epub")) {
-      toast.error("Format file tidak valid. Mohon pilih berkas .epub.");
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".epub") && !lower.endsWith(".pdf")) {
+      toast.error(
+        "Format file tidak valid. Mohon pilih berkas .epub atau .pdf.",
+      );
       return;
     }
 
@@ -84,7 +87,7 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
         <input
           type="file"
           ref={fileInputRef}
-          accept=".epub"
+          accept=".epub,.pdf"
           className="hidden"
           onChange={(e) => {
             if (e.target.files && e.target.files[0]) {
@@ -111,10 +114,10 @@ export function EpubUpload({ projectId, onUploadSuccess }: EpubUploadProps) {
               <Upload className="h-6 w-6" />
             </div>
             <p className="font-bold text-foreground text-sm uppercase font-[family-name:var(--font-space-grotesk)]">
-              Drag & drop your EPUB file here, or click to browse
+              Drag & drop your EPUB or PDF file here, or click to browse
             </p>
             <p className="font-mono text-xs text-muted-foreground uppercase">
-              Supports .epub files up to 100MB
+              Supports .epub & .pdf files up to 100MB
             </p>
           </div>
         )}

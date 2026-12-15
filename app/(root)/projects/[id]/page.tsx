@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Clock,
   ArrowRight,
+  ImageIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetProject, useGetChapters } from "@/services/projectService";
@@ -196,16 +197,29 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
 
             <div className="flex flex-wrap items-center gap-2.5">
               {project.source_file_path && (
-                <Button
-                  asChild
-                  size="sm"
-                  className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
-                >
-                  <Link href={`/projects/${project.id}/read`}>
-                    <BookOpen className="h-3.5 w-3.5" /> Read Novel{" "}
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </Button>
+                <>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
+                  >
+                    <Link href={`/projects/${project.id}/read`}>
+                      <BookOpen className="h-3.5 w-3.5" /> Read Novel{" "}
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
+                  >
+                    <Link href={`/projects/${project.id}/read?drawer=images`}>
+                      <ImageIcon className="h-3.5 w-3.5 text-primary" />{" "}
+                      Illustrations
+                    </Link>
+                  </Button>
+                </>
               )}
               <TMDialog projectId={project.id} />
               <Button

@@ -23,6 +23,7 @@ import {
   X,
   Hammer,
   Trash2,
+  ImageIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,7 @@ import {
   useRetranslateChunk,
 } from "@/services/readerService";
 import { Apis } from "@/services/core";
+import { ImageTranslatorPanel } from "./image-translator-drawer";
 
 interface NovelReaderProps {
   projectId: string;
@@ -154,6 +156,7 @@ export function NovelReader({ projectId }: NovelReaderProps) {
   const searchParams = useSearchParams();
   const initialChapterId = searchParams.get("chapterId");
   const initialChunkParam = searchParams.get("chunkIndex");
+  const initialDrawer = searchParams.get("drawer");
 
   const { project, isLoading: loadingProject } = useGetProject(projectId);
   const { chapters, isLoading: loadingChapters } = useGetChapters(
@@ -166,6 +169,7 @@ export function NovelReader({ projectId }: NovelReaderProps) {
   const { replaceTerms, isReplacing } = useReplaceTerms(projectId);
 
   const [prefs, setPrefs] = useState<IReaderPreferences>(DEFAULT_READER_PREFS);
+  const [workspaceMode, setWorkspaceMode] = useState<"read" | "edit">("read");
   const [activeChapterId, setActiveChapterId] = useState<string>("");
   const [highlightedChunkIndex, setHighlightedChunkIndex] = useState<
     number | null
@@ -173,8 +177,15 @@ export function NovelReader({ projectId }: NovelReaderProps) {
 
   // Panels / Drawers
   const [drawer, setDrawer] = useState<
-    "toc" | "search" | "bookmarks" | "settings" | "replace" | "export" | null
-  >(null);
+    | "toc"
+    | "search"
+    | "bookmarks"
+    | "settings"
+    | "replace"
+    | "export"
+    | "images"
+    | null
+  >(initialDrawer === "images" ? "images" : null);
 
   // Selected chunk for inline actions
   const [selectedChunkId, setSelectedChunkId] = useState<string | null>(null);
@@ -467,7 +478,24 @@ export function NovelReader({ projectId }: NovelReaderProps) {
     );
   }
 
-  const isBilingual = prefs.mode === "bilingual";
+  const isEditMode = workspaceMode === "edit";
+  const isBilingual = isEditMode && prefs.mode === "bilingual";
+
+  const handleWorkspaceModeChange = (nextMode: "read" | "edit") => {
+    setWorkspaceMode(nextMode);
+    if (nextMode === "read") {
+      setSelectedChunkId(null);
+      setEditingChunkId(null);
+      setRetranslateChunkId(null);
+      if (drawer === "replace" || drawer === "images" || drawer === "export") {
+        setDrawer(null);
+      }
+    }
+  };
+
+  const chapterProgressPct = chapters.length
+    ? Math.round(((activeChapterIndex + 1) / chapters.length) * 100)
+    : 0;
 
   return (
     <div
@@ -488,11 +516,13 @@ export function NovelReader({ projectId }: NovelReaderProps) {
           {/* Left: Back + Title */}
           <div className="flex items-center gap-3 min-w-0">
             <Link
-              href={`/projects/${projectId}`}
+              href={isEditMode ? `/projects/${projectId}` : "/library"}
               className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase hover:underline shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Project</span>
+              <span className="hidden sm:inline">
+                {isEditMode ? "Project" : "Library"}
+              </span>
             </Link>
             <span className="opacity-30">|</span>
             <div className="truncate">
@@ -503,30 +533,39 @@ export function NovelReader({ projectId }: NovelReaderProps) {
             </div>
           </div>
 
-          {/* Center: Mode Switcher */}
-          <div className="hidden lg:flex items-center border rounded-md overflow-hidden text-xs font-mono">
-            {(
-              [
-                ["translated", "Translated"],
-                ["bilingual", "Side-by-Side"],
-                ["interleaved", "Interleaved"],
-                ["original", "Original"],
-              ] as const
-            ).map(([m, label]) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => updatePrefs({ mode: m })}
-                className={cn(
-                  "px-2.5 py-1.5 transition-colors",
-                  prefs.mode === m
-                    ? "bg-amber-500 text-black font-bold"
-                    : "hover:bg-black/5 dark:hover:bg-white/10",
-                )}
-              >
-                {label}
-              </button>
-            ))}
+          {/* Center: Read / Edit Mode Switch */}
+          <div
+            className={cn(
+              "flex items-center border rounded-md overflow-hidden text-xs font-mono shrink-0",
+              themeStyle.border,
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => handleWorkspaceModeChange("read")}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 transition-colors",
+                !isEditMode
+                  ? "bg-amber-500 text-black font-bold"
+                  : "hover:bg-black/5 dark:hover:bg-white/10",
+              )}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Read</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleWorkspaceModeChange("edit")}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 transition-colors",
+                isEditMode
+                  ? "bg-amber-500 text-black font-bold"
+                  : "hover:bg-black/5 dark:hover:bg-white/10",
+              )}
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              <span>Edit</span>
+            </button>
           </div>
 
           {/* Right: Action Icons */}
@@ -557,14 +596,30 @@ export function NovelReader({ projectId }: NovelReaderProps) {
             >
               <Bookmark className="h-4 w-4" />
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setDrawer(drawer === "replace" ? null : "replace")}
-              title="Find & Replace Terms"
-            >
-              <Replace className="h-4 w-4" />
-            </Button>
+            {isEditMode && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setDrawer(drawer === "replace" ? null : "replace")
+                  }
+                  title="Find & Replace Terms"
+                >
+                  <Replace className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setDrawer(drawer === "images" ? null : "images")
+                  }
+                  title="Translate Illustrations"
+                >
+                  <ImageIcon className="h-4 w-4" />
+                </Button>
+              </>
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -575,15 +630,60 @@ export function NovelReader({ projectId }: NovelReaderProps) {
             >
               <Settings2 className="h-4 w-4" />
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setDrawer(drawer === "export" ? null : "export")}
-              title="Export & Recompile"
-            >
-              <Download className="h-4 w-4" />
-            </Button>
+            {isEditMode && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDrawer(drawer === "export" ? null : "export")}
+                title="Export & Recompile"
+              >
+                <Download className="h-4 w-4" />
+              </Button>
+            )}
           </div>
+        </div>
+
+        {/* Edit Mode Sub-toolbar: View Layout Switcher */}
+        {isEditMode && (
+          <div
+            className={cn(
+              "border-t px-4 py-1.5 flex items-center justify-center gap-2 text-xs font-mono",
+              themeStyle.border,
+            )}
+          >
+            <div className="flex items-center border rounded-md overflow-hidden">
+              {(
+                [
+                  ["translated", "Translated"],
+                  ["bilingual", "Side-by-Side"],
+                  ["interleaved", "Interleaved"],
+                  ["original", "Original"],
+                ] as const
+              ).map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => updatePrefs({ mode: m })}
+                  className={cn(
+                    "px-2.5 py-1 transition-colors",
+                    prefs.mode === m
+                      ? "bg-amber-500 text-black font-bold"
+                      : "hover:bg-black/5 dark:hover:bg-white/10",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Thin Reading Progress Bar */}
+        <div className="h-0.5 w-full bg-current/10">
+          <div
+            className="h-full bg-amber-500 transition-all duration-300"
+            style={{ width: `${chapterProgressPct}%` }}
+          />
         </div>
       </header>
 
@@ -679,8 +779,11 @@ export function NovelReader({ projectId }: NovelReaderProps) {
                   key={chunk.id}
                   id={`reader-chunk-${chunk.chunk_index}`}
                   className={cn(
-                    "group relative rounded-lg px-3 py-2 -mx-3 transition-colors",
-                    isSelected && "bg-amber-500/10 ring-1 ring-amber-500/40",
+                    "group relative rounded-lg transition-colors",
+                    isEditMode ? "px-3 py-2 -mx-3" : "py-0.5",
+                    isEditMode &&
+                      isSelected &&
+                      "bg-amber-500/10 ring-1 ring-amber-500/40",
                     isSearchHighlight &&
                       !isSelected &&
                       "bg-yellow-400/20 ring-1 ring-yellow-500/50",
@@ -688,32 +791,36 @@ export function NovelReader({ projectId }: NovelReaderProps) {
                 >
                   {/* Paragraph Content */}
                   <div
-                    onClick={() =>
-                      setSelectedChunkId(isSelected ? null : chunk.id)
+                    onClick={
+                      isEditMode
+                        ? () => setSelectedChunkId(isSelected ? null : chunk.id)
+                        : undefined
                     }
-                    className="cursor-pointer"
+                    className={cn(isEditMode && "cursor-pointer")}
                   >
-                    {prefs.mode === "translated" && (
+                    {(!isEditMode || prefs.mode === "translated") && (
                       <p className="whitespace-pre-wrap">
                         {displayTranslated ? (
                           <HighlightedText
                             text={displayTranslated}
                             glossary={glossary}
-                            enabled={prefs.highlightGlossary}
+                            enabled={isEditMode && prefs.highlightGlossary}
                           />
                         ) : (
                           <span className="opacity-50 italic">
-                            [Untranslated] {chunk.source_text}
+                            {isEditMode
+                              ? `[Untranslated] ${chunk.source_text}`
+                              : chunk.source_text}
                           </span>
                         )}
                       </p>
                     )}
 
-                    {prefs.mode === "original" && (
+                    {isEditMode && prefs.mode === "original" && (
                       <p className="whitespace-pre-wrap">{chunk.source_text}</p>
                     )}
 
-                    {prefs.mode === "interleaved" && (
+                    {isEditMode && prefs.mode === "interleaved" && (
                       <div className="space-y-1.5">
                         <p
                           className={cn(
@@ -733,7 +840,7 @@ export function NovelReader({ projectId }: NovelReaderProps) {
                       </div>
                     )}
 
-                    {prefs.mode === "bilingual" && (
+                    {isEditMode && prefs.mode === "bilingual" && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <p
                           className={cn(
@@ -760,8 +867,8 @@ export function NovelReader({ projectId }: NovelReaderProps) {
                     )}
                   </div>
 
-                  {/* Floating/Inline Action Toolbar when clicked */}
-                  {isSelected && !isEditing && !isRetrans && (
+                  {/* Floating/Inline Action Toolbar when clicked (Edit Mode only) */}
+                  {isEditMode && isSelected && !isEditing && !isRetrans && (
                     <div className="mt-3 pt-2 border-t border-current/10 flex flex-wrap items-center gap-2 text-xs font-sans">
                       <span className="font-mono opacity-60 mr-1">
                         #{chunk.chunk_index + 1}
@@ -949,6 +1056,7 @@ export function NovelReader({ projectId }: NovelReaderProps) {
                 {drawer === "bookmarks" && "Bookmarks"}
                 {drawer === "settings" && "Reader Settings"}
                 {drawer === "replace" && "Find & Replace Terms"}
+                {drawer === "images" && "Illustration Text Translator"}
                 {drawer === "export" && "Export & Recompile"}
               </h2>
               <Button variant="ghost" size="sm" onClick={() => setDrawer(null)}>
@@ -1237,6 +1345,11 @@ export function NovelReader({ projectId }: NovelReaderProps) {
                   />
                 </div>
               </div>
+            )}
+
+            {/* Find & Replace Drawer */}
+            {drawer === "images" && (
+              <ImageTranslatorPanel projectId={projectId} />
             )}
 
             {/* Find & Replace Drawer */}

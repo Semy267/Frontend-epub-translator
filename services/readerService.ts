@@ -104,3 +104,60 @@ export const useRetranslateChunk = (projectId: string, chapterId: string) => {
     isRetranslating: mutation.isPending,
   };
 };
+
+export const useListProjectImages = (projectId: string) => {
+  const { data, isLoading, refetch, error } = useQuery<IProjectImageItem[]>({
+    queryKey: ["projectImages", projectId],
+    queryFn: () => Apis.images.list(projectId),
+    enabled: !!projectId,
+  });
+  return { images: data || [], isLoading, refetch, error };
+};
+
+export const useGetImageMeta = (projectId: string, path: string | null) => {
+  const { data, isLoading, refetch } = useQuery<IImageTranslateResponse>({
+    queryKey: ["imageMeta", projectId, path],
+    queryFn: () =>
+      path
+        ? Apis.images.getMeta(projectId, path)
+        : Promise.resolve({ path: "", blocks: [], has_translated: false }),
+    enabled: !!projectId && !!path,
+  });
+  return { meta: data, isLoading, refetch };
+};
+
+export const useTranslateImage = (projectId: string) => {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: (path: string) => Apis.images.translate(projectId, path),
+    onSuccess: (res) => {
+      queryClient.setQueryData(["imageMeta", projectId, res.path], res);
+      queryClient.invalidateQueries({ queryKey: ["projectImages", projectId] });
+    },
+  });
+  return {
+    translateImage: mutation.mutateAsync,
+    isTranslating: mutation.isPending,
+  };
+};
+
+export const useComposeImage = (projectId: string) => {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: ({
+      path,
+      blocks,
+    }: {
+      path: string;
+      blocks: IImageTextBlock[];
+    }) => Apis.images.compose(projectId, path, blocks),
+    onSuccess: (res) => {
+      queryClient.setQueryData(["imageMeta", projectId, res.path], res);
+      queryClient.invalidateQueries({ queryKey: ["projectImages", projectId] });
+    },
+  });
+  return {
+    composeImage: mutation.mutateAsync,
+    isComposing: mutation.isPending,
+  };
+};

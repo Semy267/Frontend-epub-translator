@@ -257,3 +257,34 @@ export const downloadProjectEpub = (
     `/api/projects/${id}/download`,
     `translated_${originalFilename || "book.epub"}`,
   );
+
+export const useUploadProjectCover = () => {
+  const mutation = useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) =>
+      Apis.projects.uploadCover(id, file),
+    meta: {
+      invalidatesQuery: (_, { id }) => [["project", id], ["projects"]],
+      successMsg: "Book cover updated",
+    },
+  });
+
+  return {
+    uploadCover: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+  };
+};
+
+export const useExtractProjectCover = () => {
+  const mutation = useMutation({
+    mutationFn: (id: string) => Apis.projects.extractCover(id),
+    meta: {
+      invalidatesQuery: (_, id) => [["project", id], ["projects"]],
+      successMsg: "Cover extracted from EPUB",
+    },
+  });
+
+  return {
+    extractCover: mutation.mutateAsync,
+    isLoading: mutation.isPending,
+  };
+};
