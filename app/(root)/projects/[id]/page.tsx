@@ -16,6 +16,8 @@ import {
   Clock,
   ArrowRight,
   ImageIcon,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetProject, useGetChapters } from "@/services/projectService";
@@ -40,6 +42,7 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
   const {
     project,
     isLoading: loadingProject,
+    error: projectError,
     refetch: refetchProject,
   } = useGetProject(projectId, {
     refetchInterval: (query: any) => {
@@ -48,7 +51,11 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
     },
   });
 
-  const { jobs, refetch: refetchJobs } = useGetJobs(projectId, {
+  const {
+    jobs,
+    error: jobsError,
+    refetch: refetchJobs,
+  } = useGetJobs(projectId, {
     refetchInterval: (query: any) => {
       const active = query.state.data?.find(
         (j: any) => j.status === "QUEUED" || j.status === "TRANSLATING",
@@ -126,6 +133,41 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
     );
   }
 
+  if (projectError) {
+    return (
+      <div className="pt-20 container max-w-2xl py-20 text-center font-mono space-y-4">
+        <div className="border-2 border-destructive bg-destructive/10 p-6 space-y-3 shadow-hard">
+          <AlertTriangle className="h-8 w-8 text-destructive mx-auto" />
+          <p className="text-sm font-bold uppercase text-destructive">
+            Unable to reach backend service
+          </p>
+          <p className="text-xs text-muted-foreground">
+            The server may be restarting or temporarily unavailable. Please try
+            again.
+          </p>
+          <div className="flex justify-center gap-3 pt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetchProject()}
+              className="gap-1.5 font-mono uppercase font-bold border-2 border-border"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="font-mono uppercase font-bold border-2 border-border"
+            >
+              <Link href="/projects">← Back to Projects</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!project) {
     return (
       <div className="container py-20 text-center font-mono space-y-4">
@@ -150,7 +192,16 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
   const isJobActive =
     project.status === "TRANSLATING" ||
     project.status === "QUEUED" ||
-    activeJob?.status === "TRANSLATING";
+    activeJob?.status === "TRANSLATING" ||
+    activeJob?.status === "QUEUED";
+  const canRead =
+    Boolean(project.source_file_path) &&
+    (completedChaptersCount > 0 || project.status === "COMPLETED");
+
+  const queuedTooLong =
+    activeJob?.status === "QUEUED" &&
+    activeJob.created_at &&
+    Date.now() - new Date(activeJob.created_at).getTime() > 90_000;
 
   return (
     <div className="pt-16 min-h-screen">
@@ -181,13 +232,23 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
                         <span className="animate-ping absolute inline-flex h-full w-full bg-white opacity-75" />
                         <span className="relative inline-flex h-2 w-2 bg-white" />
                       </span>
-                      Translating
+                      {activeJob?.status === "QUEUED"
+                        ? "Queued"
+                        : "Translating"}
                     </span>
                   ) : project.status === "COMPLETED" ? (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold uppercase bg-accent text-accent-foreground border-2 border-border shadow-hard">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Completed
                     </span>
-                  ) : null}
+                  ) : project.status === "FAILED" ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold uppercase bg-destructive text-destructive-foreground border-2 border-border shadow-hard">
+                      <AlertTriangle className="h-3.5 w-3.5" /> Failed
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold uppercase bg-secondary text-foreground border-2 border-border shadow-hard">
+                      <Clock className="h-3.5 w-3.5" /> {project.status}
+                    </span>
+                  )}
                 </div>
                 <p className="font-mono text-xs text-muted-foreground">
                   {project.original_filename || "Draft — No EPUB uploaded yet"}
@@ -196,8 +257,8 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {project.source_file_path && (
-                <>
+              {project.source_file_path &&
+                (canRead ? (
                   <Button
                     asChild
                     size="sm"
@@ -208,31 +269,16 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
                       <ArrowRight className="h-3 w-3" />
                     </Link>
                   </Button>
+                ) : (
                   <Button
-                    asChild
                     size="sm"
-                    variant="outline"
-                    className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
+                    disabled
+                    title="Translate at least 1 chapter before reading"
+                    className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border opacity-60 cursor-not-allowed"
                   >
-                    <Link href={`/projects/${project.id}/read?drawer=images`}>
-                      <ImageIcon className="h-3.5 w-3.5 text-primary" />{" "}
-                      Illustrations
-                    </Link>
+                    <BookOpen className="h-3.5 w-3.5" /> Read Novel (Not Ready)
                   </Button>
-                </>
-              )}
-              <TMDialog projectId={project.id} />
-              <Button
-                asChild
-                size="sm"
-                variant="outline"
-                className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
-              >
-                <Link href={`/projects/${project.id}/glossary`}>
-                  <List className="h-3.5 w-3.5 text-primary" /> Glossary{" "}
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </Button>
+                ))}
               <Button
                 asChild
                 size="sm"
@@ -240,12 +286,74 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
                 className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
               >
                 <Link href={`/projects/${project.id}/settings`}>
-                  <Settings className="h-3.5 w-3.5 text-primary" /> Settings{" "}
-                  <ArrowRight className="h-3 w-3" />
+                  <Settings className="h-3.5 w-3.5 text-primary" /> Settings
                 </Link>
               </Button>
             </div>
           </div>
+
+          {/* Secondary Tools Bar */}
+          {project.source_file_path && (
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+              <span className="font-mono text-[11px] font-bold uppercase text-muted-foreground mr-1">
+                Tools:
+              </span>
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border"
+              >
+                <Link href={`/projects/${project.id}/glossary`}>
+                  <List className="h-3.5 w-3.5 text-primary" /> Glossary
+                </Link>
+              </Button>
+              <TMDialog projectId={project.id} />
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border"
+              >
+                <Link href={`/projects/${project.id}/read?drawer=images`}>
+                  <ImageIcon className="h-3.5 w-3.5 text-primary" />{" "}
+                  Illustrations
+                </Link>
+              </Button>
+            </div>
+          )}
+
+          {/* System Validation Banners */}
+          {jobsError && (
+            <div className="border-2 border-destructive bg-destructive/10 p-3 text-xs font-mono text-destructive flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                Failed to fetch live translation job status from the server.
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => refetchJobs()}
+                className="h-7 text-xs border-border"
+              >
+                Retry
+              </Button>
+            </div>
+          )}
+          {project.status !== "DRAFT" && chapters && chapters.length === 0 && (
+            <div className="border-2 border-amber-500 bg-amber-500/10 p-3 text-xs font-mono text-amber-700 dark:text-amber-300 flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              No readable text chapters were detected in this file. Ensure the
+              uploaded EPUB or PDF contains selectable text.
+            </div>
+          )}
+          {queuedTooLong && (
+            <div className="border-2 border-amber-500 bg-amber-500/10 p-3 text-xs font-mono text-amber-700 dark:text-amber-300 flex items-center gap-2">
+              <Clock className="h-4 w-4 shrink-0" />
+              Job has been waiting in queue for over 90 seconds. The worker may
+              be busy or restarting—you can wait or cancel and retry.
+            </div>
+          )}
         </div>
 
         {/* Upload Dropzone if Draft */}

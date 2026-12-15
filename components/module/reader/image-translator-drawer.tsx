@@ -12,6 +12,7 @@ import {
   useComposeImage,
 } from "@/services/readerService";
 import { Apis } from "@/services/core";
+import { Http } from "@/configs/http/http-method";
 import { cn } from "@/lib/utils";
 
 interface ImageTranslatorPanelProps {
@@ -40,6 +41,7 @@ export function ImageTranslatorPanel({ projectId }: ImageTranslatorPanelProps) {
   const [viewVariant, setViewVariant] = useState<"translated" | "original">(
     "translated",
   );
+  const [imgBlobUrl, setImgBlobUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (meta?.blocks) {
@@ -100,15 +102,33 @@ export function ImageTranslatorPanel({ projectId }: ImageTranslatorPanelProps) {
   const hasTranslated = Boolean(
     meta?.has_translated || activeImage?.has_translated,
   );
-  const imgUrl = selectedPath
-    ? `${Apis.images.getFileUrl(
-        projectId,
-        selectedPath,
-        hasTranslated && viewVariant === "translated"
-          ? "translated"
-          : "original",
-      )}&v=${renderVersion}`
-    : "";
+  const variant =
+    hasTranslated && viewVariant === "translated" ? "translated" : "original";
+
+  useEffect(() => {
+    if (!selectedPath) {
+      setImgBlobUrl(null);
+      return;
+    }
+    let cancelled = false;
+    let createdUrl: string | null = null;
+    const relUrl = `/api/projects/${projectId}/images/file?path=${encodeURIComponent(selectedPath)}&variant=${variant}&v=${renderVersion}`;
+
+    Http.getBlob(relUrl)
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        createdUrl = URL.createObjectURL(blob);
+        setImgBlobUrl(createdUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setImgBlobUrl(null);
+      });
+
+    return () => {
+      cancelled = true;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [projectId, selectedPath, variant, renderVersion]);
 
   return (
     <div className="space-y-4 text-xs">
@@ -183,11 +203,11 @@ export function ImageTranslatorPanel({ projectId }: ImageTranslatorPanelProps) {
           </div>
 
           <div className="border border-border rounded overflow-hidden bg-black/5 flex items-center justify-center min-h-[200px]">
-            {loadingMeta ? (
+            {loadingMeta || !imgBlobUrl ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
               <img
-                src={imgUrl}
+                src={imgBlobUrl}
                 alt={activeImage?.filename || "Illustration"}
                 className="max-h-[360px] w-auto object-contain"
               />

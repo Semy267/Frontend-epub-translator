@@ -2,6 +2,12 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.8] - 2026-12-15
+
+- (feat) - Added `Translate Novel Illustrations` toggle to the project creation page (`/projects/new`).
+- (fix) - Updated illustration preview in `ImageTranslatorPanel` to use authenticated blob requests (`Http.getBlob`).
+- (refactor) - Simplified `/projects/[id]` header actions, gated `Read Novel` until at least 1 chapter is translated, and added system error/queue validation banners.
+
 # [1.5.7] - 2026-12-15
 
 - (feat) - Added `/library` page and `BookCover` component for completed EPUB translations with automatic cover extraction and manual cover upload.

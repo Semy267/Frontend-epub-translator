@@ -22,6 +22,7 @@ export const Apis = {
       target_language?: string;
       submit_kind?: string;
       custom_instructions?: string;
+      translate_illustrations?: boolean;
     }) => Http.post<IProject>("/api/projects", data),
 
     list: (params?: { limit?: number; offset?: number }) =>

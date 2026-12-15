@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookPlus, ArrowRight } from "lucide-react";
+import { ArrowLeft, BookPlus, ArrowRight, ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Textarea from "@/components/ui/textarea";
+import { CSwitch } from "@/components/shared/custome/c-switcher";
 import { useCreateProject } from "@/services/projectService";
 import { DemoBanner } from "@/components/shared/demo-banner";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ export default function NewProjectPage() {
   const [targetLang, setTargetLang] = useState("Indonesian");
   const [submitKind, setSubmitKind] = useState("REPLACE");
   const [customInstructions, setCustomInstructions] = useState("");
+  const [translateIllustrations, setTranslateIllustrations] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +39,7 @@ export default function NewProjectPage() {
         target_language: targetLang,
         submit_kind: submitKind,
         custom_instructions: customInstructions.trim() || undefined,
+        translate_illustrations: translateIllustrations,
       });
 
       router.push(`/projects/${project.id}`);
@@ -155,6 +158,26 @@ export default function NewProjectPage() {
               }
               rows={3}
               className="text-xs font-mono border-2 border-border rounded-none shadow-hard"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4 p-4 border-2 border-border bg-secondary/40">
+            <div className="flex items-start gap-2.5">
+              <ImageIcon className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+              <div>
+                <p className="font-mono text-xs font-bold uppercase text-foreground">
+                  Translate Novel Illustrations
+                </p>
+                <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
+                  Detect and translate text inside illustrations using Vision AI
+                  (you can also translate individual images anytime in the
+                  reader).
+                </p>
+              </div>
+            </div>
+            <CSwitch
+              checked={translateIllustrations}
+              onChange={(v) => setTranslateIllustrations(v)}
             />
           </div>
 

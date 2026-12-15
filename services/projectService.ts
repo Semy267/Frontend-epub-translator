@@ -50,6 +50,7 @@ export const useCreateProject = () => {
       target_language?: string;
       submit_kind?: string;
       custom_instructions?: string;
+      translate_illustrations?: boolean;
     }) => Apis.projects.create(data),
     meta: {
       invalidatesQuery: [["projects"]],
