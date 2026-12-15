@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.12] - 2026-12-16
+
+- (fix) - Distinguished HTTP `404` from backend connectivity errors on `/projects/[id]` so expired/missing projects show a clear not-found message instead of a backend outage banner.
+
 # [1.5.11] - 2026-12-15
 
 - (feat) - Rendered chapter illustrations inline inside `NovelReader` with a click-to-translate confirmation popup (`Translate Now` / `Open Block Editor`).

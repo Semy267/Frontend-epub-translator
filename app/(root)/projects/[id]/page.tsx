@@ -133,7 +133,9 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
     );
   }
 
-  if (projectError) {
+  const isNotFoundError = (projectError as any)?.response?.status === 404;
+
+  if (projectError && !isNotFoundError) {
     return (
       <div className="pt-20 container max-w-2xl py-20 text-center font-mono space-y-4">
         <div className="border-2 border-destructive bg-destructive/10 p-6 space-y-3 shadow-hard">
@@ -168,11 +170,11 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
     );
   }
 
-  if (!project) {
+  if (isNotFoundError || !project) {
     return (
-      <div className="container py-20 text-center font-mono space-y-4">
+      <div className="pt-20 container py-20 text-center font-mono space-y-4">
         <p className="text-sm uppercase text-muted-foreground">
-          Project not found or may have been removed.
+          Project not found, expired, or belongs to a different session.
         </p>
         <Link href="/projects">
           <Button
