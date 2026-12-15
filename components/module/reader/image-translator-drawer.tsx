@@ -81,23 +81,6 @@ export function ImageTranslatorPanel({ projectId }: ImageTranslatorPanelProps) {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="py-12 flex justify-center">
-        <Loader2 className="h-6 w-6 animate-spin" />
-      </div>
-    );
-  }
-
-  if (images.length === 0) {
-    return (
-      <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
-        <ImageIcon className="h-8 w-8 mx-auto opacity-50" />
-        <p>No illustration images found inside this book.</p>
-      </div>
-    );
-  }
-
   const activeImage = images.find((i) => i.path === selectedPath);
   const hasTranslated = Boolean(
     meta?.has_translated || activeImage?.has_translated,
@@ -129,6 +112,23 @@ export function ImageTranslatorPanel({ projectId }: ImageTranslatorPanelProps) {
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
   }, [projectId, selectedPath, variant, renderVersion]);
+
+  if (isLoading) {
+    return (
+      <div className="py-12 flex justify-center">
+        <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
+
+  if (images.length === 0) {
+    return (
+      <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
+        <ImageIcon className="h-8 w-8 mx-auto opacity-50" />
+        <p>No illustration images found inside this book.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 text-xs">

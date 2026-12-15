@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.10] - 2026-12-15
+
+- (fix) - Moved `useEffect` above early loading/empty returns in `ImageTranslatorPanel` to fix React Rules of Hooks client-side exception.
+
 # [1.5.9] - 2026-12-15
 
 - (feat) - Added editable `[05] Story Bible & Character Context` field in Project Settings synced with backend auto-story analysis.
