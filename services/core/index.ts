@@ -100,6 +100,17 @@ export const Apis = {
       Http.get<IChunkRevision[]>(
         `/api/projects/${projectId}/chapters/${chapterId}/chunks/${chunkId}/revisions`,
       ),
+
+    retranslateChunk: (
+      projectId: string,
+      chapterId: string,
+      chunkId: string,
+      data: { note?: string },
+    ) =>
+      Http.post<IChunkRetranslateResponse>(
+        `/api/projects/${projectId}/chapters/${chapterId}/chunks/${chunkId}/retranslate`,
+        data,
+      ),
   },
 
   extractions: {
@@ -237,5 +248,31 @@ export const Apis = {
   analytics: {
     get: (projectId: string) =>
       Http.get<IProjectAnalytics>(`/api/projects/${projectId}/analytics`),
+  },
+
+  reader: {
+    search: (
+      projectId: string,
+      params: {
+        q: string;
+        scope?: "all" | "source" | "translated";
+        limit?: number;
+      },
+    ) => Http.get<ISearchResponse>(`/api/projects/${projectId}/search`, params),
+
+    replaceTerms: (projectId: string, data: ITermReplaceRequest) =>
+      Http.post<ITermReplaceResponse>(
+        `/api/projects/${projectId}/terms/replace`,
+        data,
+      ),
+
+    getState: (projectId: string) =>
+      Http.get<IReaderState>(`/api/projects/${projectId}/reader-state`),
+
+    updateState: (projectId: string, data: IReaderState) =>
+      Http.put<IReaderState>(`/api/projects/${projectId}/reader-state`, data),
+
+    getExportUrl: (projectId: string, format: "txt" | "md" | "html" = "md") =>
+      `${configs.API_BASE}/api/projects/${projectId}/export?format=${format}`,
   },
 };

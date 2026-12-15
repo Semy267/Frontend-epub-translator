@@ -77,6 +77,12 @@ export default function ChapterPreviewPage({
             </div>
 
             <div className="flex items-center gap-3">
+              <Link
+                href={`/projects/${resolvedParams.id}/read?chapterId=${resolvedParams.chapterId}`}
+                className="px-3 py-2 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                Open Full Reader
+              </Link>
               {/* Tab Selector */}
               <div className="inline-flex border-2 border-border shadow-hard bg-background divide-x-2 divide-border">
                 <button

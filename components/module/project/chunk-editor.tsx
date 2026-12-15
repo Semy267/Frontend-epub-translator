@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Download,
   ArrowRight,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Textarea from "@/components/ui/textarea";
@@ -24,6 +25,7 @@ import {
   useGetChunkRevisions,
   useRecompileProject,
 } from "@/services/revisionService";
+import { useRetranslateChunk } from "@/services/readerService";
 import { downloadProjectEpub } from "@/services/projectService";
 import { toast } from "sonner";
 
@@ -46,11 +48,19 @@ export function ChunkEditor({
     projectId,
     chapterId,
   );
+  const { retranslateChunk, isRetranslating } = useRetranslateChunk(
+    projectId,
+    chapterId,
+  );
   const { recompileProject, isLoading: isRecompiling } = useRecompileProject();
 
   const [editingChunkId, setEditingChunkId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [editComment, setEditComment] = useState("");
+  const [retranslateChunkId, setRetranslateChunkId] = useState<string | null>(
+    null,
+  );
+  const [retranslateNote, setRetranslateNote] = useState("");
 
   const [historyChunkId, setHistoryChunkId] = useState<string | null>(null);
   const { revisions, isLoading: loadingRevisions } = useGetChunkRevisions(
@@ -257,17 +267,87 @@ export function ChunkEditor({
                           </Button>
                         )}
                         {!isEditing && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => startEdit(chunk)}
-                            className="h-7 px-2.5 text-xs font-mono font-bold uppercase gap-1 border-2 border-border shadow-hard"
-                          >
-                            <Edit3 className="h-3 w-3 text-primary" /> Edit
-                          </Button>
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setRetranslateChunkId(
+                                  retranslateChunkId === chunk.id
+                                    ? null
+                                    : chunk.id,
+                                );
+                                setRetranslateNote("");
+                              }}
+                              className="h-7 px-2.5 text-xs font-mono font-bold uppercase gap-1 border-2 border-border shadow-hard"
+                            >
+                              <Sparkles className="h-3 w-3 text-primary" /> AI
+                              Retranslate
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => startEdit(chunk)}
+                              className="h-7 px-2.5 text-xs font-mono font-bold uppercase gap-1 border-2 border-border shadow-hard"
+                            >
+                              <Edit3 className="h-3 w-3 text-primary" /> Edit
+                            </Button>
+                          </>
                         )}
                       </div>
                     </div>
+
+                    {retranslateChunkId === chunk.id && !isEditing && (
+                      <div className="p-3 border-2 border-border bg-secondary/40 space-y-2">
+                        <Input
+                          value={retranslateNote}
+                          onChange={(e) => setRetranslateNote(e.target.value)}
+                          placeholder="Optional instruction (e.g., 'Buat dialog lebih natural')"
+                          className="h-8 text-xs font-mono"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setRetranslateChunkId(null)}
+                            className="h-7 text-xs font-mono uppercase"
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            size="sm"
+                            disabled={isRetranslating}
+                            onClick={async () => {
+                              try {
+                                const res = await retranslateChunk({
+                                  chunkId: chunk.id,
+                                  note: retranslateNote.trim() || undefined,
+                                });
+                                toast.success(
+                                  `Retranslated (Rev #${res.revision_number})`,
+                                );
+                                setRetranslateChunkId(null);
+                                setRetranslateNote("");
+                                refetch();
+                              } catch (err: any) {
+                                toast.error(
+                                  err?.response?.data?.detail ||
+                                    "AI retranslation failed",
+                                );
+                              }
+                            }}
+                            className="h-7 text-xs font-mono uppercase gap-1"
+                          >
+                            {isRetranslating ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-3 w-3" />
+                            )}
+                            Run AI
+                          </Button>
+                        </div>
+                      </div>
+                    )}
 
                     {isEditing ? (
                       <div className="space-y-3 pt-1">

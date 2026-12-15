@@ -193,3 +193,70 @@ declare interface IRetryFailedChaptersPayload {
   ignore_tm?: boolean;
   use_glossary?: boolean;
 }
+
+declare interface IChunkRetranslateResponse {
+  chunk_id: string;
+  previous_text?: string | null;
+  revised_text: string;
+  revision_number: number;
+  comment?: string | null;
+}
+
+declare interface ISearchHit {
+  chapter_id: string;
+  chapter_order: number;
+  chapter_title?: string | null;
+  chunk_id: string;
+  chunk_index: number;
+  source_snippet: string;
+  translated_snippet?: string | null;
+  matched_in: "source" | "translated" | "both";
+}
+
+declare interface ISearchResponse {
+  query: string;
+  total: number;
+  hits: ISearchHit[];
+}
+
+declare interface ITermReplaceRequest {
+  find_text: string;
+  replace_text: string;
+  chapter_id?: string;
+  chunk_id?: string;
+  case_sensitive?: boolean;
+}
+
+declare interface ITermReplaceResponse {
+  updated_chunks: number;
+  total_replacements: number;
+}
+
+declare interface IBookmarkItem {
+  id: string;
+  chapter_id: string;
+  chapter_title?: string | null;
+  chunk_index: number;
+  snippet: string;
+  note?: string | null;
+  created_at: string;
+}
+
+declare interface IReaderPreferences {
+  mode: "translated" | "bilingual" | "interleaved" | "original";
+  theme: "light" | "sepia" | "dark" | "night";
+  fontFamily: "serif" | "sans" | "mono";
+  fontSize: number;
+  lineHeight: number;
+  maxWidth: "narrow" | "medium" | "wide";
+  textAlign: "left" | "justify";
+  highlightGlossary: boolean;
+}
+
+declare interface IReaderState {
+  read_status: "UNREAD" | "READING" | "FINISHED";
+  last_chapter_id?: string | null;
+  last_chunk_index?: number | null;
+  bookmarks: IBookmarkItem[];
+  preferences: IReaderPreferences;
+}

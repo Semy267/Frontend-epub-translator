@@ -2,6 +2,11 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.6] - 2026-12-15
+
+- (feat) - Added dedicated in-browser EPUB Reader view (`/projects/[id]/read`) with search, term replacement, reading state persistence, and export support.
+- (feat) - Enhanced chapter chunk editor and project detail views with reader integration.
+
 # [1.5.5] - 2026-12-14
 
 - (fix) - Replaced `window.open` EPUB and TMX export/download handlers with authenticated `Http.download` blob requests so `Authorization` headers are sent properly.

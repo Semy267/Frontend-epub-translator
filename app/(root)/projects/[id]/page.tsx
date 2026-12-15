@@ -195,6 +195,18 @@ function ProjectDetailContent({ projectId }: { projectId: string }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              {project.source_file_path && (
+                <Button
+                  asChild
+                  size="sm"
+                  className="gap-1.5 text-xs font-mono font-bold uppercase border-2 border-border shadow-hard"
+                >
+                  <Link href={`/projects/${project.id}/read`}>
+                    <BookOpen className="h-3.5 w-3.5" /> Read Novel{" "}
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </Button>
+              )}
               <TMDialog projectId={project.id} />
               <Button
                 asChild
