@@ -286,8 +286,11 @@ export const Apis = {
   },
 
   images: {
-    list: (projectId: string) =>
-      Http.get<IProjectImageItem[]>(`/api/projects/${projectId}/images`),
+    list: (projectId: string, chapterId?: string) =>
+      Http.get<IProjectImageItem[]>(
+        `/api/projects/${projectId}/images`,
+        chapterId ? { chapter_id: chapterId } : undefined,
+      ),
 
     getMeta: (projectId: string, path: string) =>
       Http.get<IImageTranslateResponse>(

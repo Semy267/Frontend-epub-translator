@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.11] - 2026-12-15
+
+- (feat) - Rendered chapter illustrations inline inside `NovelReader` with a click-to-translate confirmation popup (`Translate Now` / `Open Block Editor`).
+
 # [1.5.10] - 2026-12-15
 
 - (fix) - Moved `useEffect` above early loading/empty returns in `ImageTranslatorPanel` to fix React Rules of Hooks client-side exception.

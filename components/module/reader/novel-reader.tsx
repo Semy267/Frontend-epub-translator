@@ -49,8 +49,12 @@ import {
   useSearchProject,
   useReplaceTerms,
   useRetranslateChunk,
+  useListProjectImages,
+  useTranslateImage,
 } from "@/services/readerService";
 import { Apis } from "@/services/core";
+import { Http } from "@/configs/http/http-method";
+import CDialog from "@/components/shared/custome/c-dialog";
 import { ImageTranslatorPanel } from "./image-translator-drawer";
 
 interface NovelReaderProps {
@@ -102,6 +106,70 @@ const FONT_CLASSES: Record<IReaderPreferences["fontFamily"], string> = {
   sans: "font-sans",
   mono: "font-mono",
 };
+
+function InlineChapterImage({
+  projectId,
+  image,
+  version,
+  onClick,
+}: {
+  projectId: string;
+  image: IProjectImageItem;
+  version: number;
+  onClick: () => void;
+}) {
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const variant = image.has_translated ? "translated" : "original";
+
+  useEffect(() => {
+    let cancelled = false;
+    let createdUrl: string | null = null;
+    const url = `/api/projects/${projectId}/images/file?path=${encodeURIComponent(image.path)}&variant=${variant}&v=${version}`;
+
+    Http.getBlob(url)
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        createdUrl = URL.createObjectURL(blob);
+        setBlobUrl(createdUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setBlobUrl(null);
+      });
+
+    return () => {
+      cancelled = true;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [projectId, image.path, variant, version]);
+
+  return (
+    <figure className="my-6 flex flex-col items-center">
+      <button
+        type="button"
+        onClick={onClick}
+        className="group relative rounded-lg overflow-hidden border border-current/15 hover:border-amber-500/70 transition-all focus:outline-none focus:ring-2 focus:ring-amber-500"
+        title="Click to translate or edit illustration"
+      >
+        {blobUrl ? (
+          <img
+            src={blobUrl}
+            alt={image.filename}
+            className="max-h-[82vh] w-auto object-contain mx-auto"
+          />
+        ) : (
+          <div className="h-64 w-56 flex items-center justify-center bg-black/5">
+            <Loader2 className="h-5 w-5 animate-spin opacity-60" />
+          </div>
+        )}
+        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/75 text-white text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity">
+          {image.has_translated
+            ? "Translated · Click to edit"
+            : "Click to translate"}
+        </span>
+      </button>
+    </figure>
+  );
+}
 
 function HighlightedText({
   text,
@@ -273,6 +341,17 @@ export function NovelReader({ projectId }: NovelReaderProps) {
     activeChapterId,
     historyChunkId,
   );
+  const { images: chapterImages } = useListProjectImages(
+    projectId,
+    activeChapterId || undefined,
+  );
+  const { translateImage, isTranslating: isTranslatingInlineImage } =
+    useTranslateImage(projectId);
+  const [promptImage, setPromptImage] = useState<IProjectImageItem | null>(
+    null,
+  );
+  const [drawerImagePath, setDrawerImagePath] = useState<string | null>(null);
+  const [imageRenderVersion, setImageRenderVersion] = useState(0);
 
   // Persist reader state helper
   const persistState = useCallback(
@@ -739,274 +818,295 @@ export function NovelReader({ projectId }: NovelReaderProps) {
           </div>
         )}
 
-        {/* Chunks / Paragraphs */}
+        {/* Chunks / Paragraphs & Inline Illustrations */}
         {loadingChunks ? (
           <div className="py-20 flex justify-center">
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
-        ) : chunks.length === 0 ? (
+        ) : chunks.length === 0 && chapterImages.length === 0 ? (
           <div className="py-20 text-center opacity-60 font-mono text-sm">
             No segments found for this chapter.
           </div>
         ) : (
-          <div
-            className={cn(
-              "space-y-5",
-              FONT_CLASSES[prefs.fontFamily],
-              prefs.textAlign === "justify" ? "text-justify" : "text-left",
-            )}
-            style={{
-              fontSize: `${prefs.fontSize}px`,
-              lineHeight: prefs.lineHeight,
-            }}
-          >
-            {chunks.map((chunk) => {
-              const displayTranslated =
-                chunk.active_text || chunk.translated_text || "";
-              const isSelected = selectedChunkId === chunk.id;
-              const isEditing = editingChunkId === chunk.id;
-              const isRetrans = retranslateChunkId === chunk.id;
-              const isBookmarked = readerState.bookmarks.some(
-                (b) =>
-                  b.chapter_id === activeChapterId &&
-                  b.chunk_index === chunk.chunk_index,
-              );
-              const isSearchHighlight =
-                highlightedChunkIndex === chunk.chunk_index;
+          <>
+            {chunks.length > 0 && (
+              <div
+                className={cn(
+                  "space-y-5",
+                  FONT_CLASSES[prefs.fontFamily],
+                  prefs.textAlign === "justify" ? "text-justify" : "text-left",
+                )}
+                style={{
+                  fontSize: `${prefs.fontSize}px`,
+                  lineHeight: prefs.lineHeight,
+                }}
+              >
+                {chunks.map((chunk) => {
+                  const displayTranslated =
+                    chunk.active_text || chunk.translated_text || "";
+                  const isSelected = selectedChunkId === chunk.id;
+                  const isEditing = editingChunkId === chunk.id;
+                  const isRetrans = retranslateChunkId === chunk.id;
+                  const isBookmarked = readerState.bookmarks.some(
+                    (b) =>
+                      b.chapter_id === activeChapterId &&
+                      b.chunk_index === chunk.chunk_index,
+                  );
+                  const isSearchHighlight =
+                    highlightedChunkIndex === chunk.chunk_index;
 
-              return (
-                <div
-                  key={chunk.id}
-                  id={`reader-chunk-${chunk.chunk_index}`}
-                  className={cn(
-                    "group relative rounded-lg transition-colors",
-                    isEditMode ? "px-3 py-2 -mx-3" : "py-0.5",
-                    isEditMode &&
-                      isSelected &&
-                      "bg-amber-500/10 ring-1 ring-amber-500/40",
-                    isSearchHighlight &&
-                      !isSelected &&
-                      "bg-yellow-400/20 ring-1 ring-yellow-500/50",
-                  )}
-                >
-                  {/* Paragraph Content */}
-                  <div
-                    onClick={
-                      isEditMode
-                        ? () => setSelectedChunkId(isSelected ? null : chunk.id)
-                        : undefined
-                    }
-                    className={cn(isEditMode && "cursor-pointer")}
-                  >
-                    {(!isEditMode || prefs.mode === "translated") && (
-                      <p className="whitespace-pre-wrap">
-                        {displayTranslated ? (
-                          <HighlightedText
-                            text={displayTranslated}
-                            glossary={glossary}
-                            enabled={isEditMode && prefs.highlightGlossary}
-                          />
-                        ) : (
-                          <span className="opacity-50 italic">
-                            {isEditMode
-                              ? `[Untranslated] ${chunk.source_text}`
-                              : chunk.source_text}
+                  return (
+                    <div
+                      key={chunk.id}
+                      id={`reader-chunk-${chunk.chunk_index}`}
+                      className={cn(
+                        "group relative rounded-lg transition-colors",
+                        isEditMode ? "px-3 py-2 -mx-3" : "py-0.5",
+                        isEditMode &&
+                          isSelected &&
+                          "bg-amber-500/10 ring-1 ring-amber-500/40",
+                        isSearchHighlight &&
+                          !isSelected &&
+                          "bg-yellow-400/20 ring-1 ring-yellow-500/50",
+                      )}
+                    >
+                      {/* Paragraph Content */}
+                      <div
+                        onClick={
+                          isEditMode
+                            ? () =>
+                                setSelectedChunkId(isSelected ? null : chunk.id)
+                            : undefined
+                        }
+                        className={cn(isEditMode && "cursor-pointer")}
+                      >
+                        {(!isEditMode || prefs.mode === "translated") && (
+                          <p className="whitespace-pre-wrap">
+                            {displayTranslated ? (
+                              <HighlightedText
+                                text={displayTranslated}
+                                glossary={glossary}
+                                enabled={isEditMode && prefs.highlightGlossary}
+                              />
+                            ) : (
+                              <span className="opacity-50 italic">
+                                {isEditMode
+                                  ? `[Untranslated] ${chunk.source_text}`
+                                  : chunk.source_text}
+                              </span>
+                            )}
+                          </p>
+                        )}
+
+                        {isEditMode && prefs.mode === "original" && (
+                          <p className="whitespace-pre-wrap">
+                            {chunk.source_text}
+                          </p>
+                        )}
+
+                        {isEditMode && prefs.mode === "interleaved" && (
+                          <div className="space-y-1.5">
+                            <p
+                              className={cn(
+                                "text-[0.82em] whitespace-pre-wrap",
+                                themeStyle.muted,
+                              )}
+                            >
+                              {chunk.source_text}
+                            </p>
+                            <p className="whitespace-pre-wrap">
+                              <HighlightedText
+                                text={displayTranslated || "[Untranslated]"}
+                                glossary={glossary}
+                                enabled={prefs.highlightGlossary}
+                              />
+                            </p>
+                          </div>
+                        )}
+
+                        {isEditMode && prefs.mode === "bilingual" && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <p
+                              className={cn(
+                                "whitespace-pre-wrap text-[0.92em]",
+                                themeStyle.muted,
+                              )}
+                            >
+                              {chunk.source_text}
+                            </p>
+                            <p className="whitespace-pre-wrap">
+                              {displayTranslated ? (
+                                <HighlightedText
+                                  text={displayTranslated}
+                                  glossary={glossary}
+                                  enabled={prefs.highlightGlossary}
+                                />
+                              ) : (
+                                <span className="opacity-50 italic">
+                                  [Untranslated]
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Floating/Inline Action Toolbar when clicked (Edit Mode only) */}
+                      {isEditMode && isSelected && !isEditing && !isRetrans && (
+                        <div className="mt-3 pt-2 border-t border-current/10 flex flex-wrap items-center gap-2 text-xs font-sans">
+                          <span className="font-mono opacity-60 mr-1">
+                            #{chunk.chunk_index + 1}
+                            {chunk.has_revisions &&
+                              ` • Rev ${chunk.latest_revision_number}`}
                           </span>
-                        )}
-                      </p>
-                    )}
-
-                    {isEditMode && prefs.mode === "original" && (
-                      <p className="whitespace-pre-wrap">{chunk.source_text}</p>
-                    )}
-
-                    {isEditMode && prefs.mode === "interleaved" && (
-                      <div className="space-y-1.5">
-                        <p
-                          className={cn(
-                            "text-[0.82em] whitespace-pre-wrap",
-                            themeStyle.muted,
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="h-7 text-xs"
+                            onClick={() => {
+                              setEditingChunkId(chunk.id);
+                              setEditText(displayTranslated);
+                              setEditComment("");
+                            }}
+                          >
+                            <Edit3 className="h-3 w-3 mr-1" /> Edit
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="h-7 text-xs"
+                            onClick={() => {
+                              setRetranslateChunkId(chunk.id);
+                              setRetranslateNote("");
+                            }}
+                          >
+                            <Sparkles className="h-3 w-3 mr-1" /> AI Retranslate
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="h-7 text-xs"
+                            onClick={() => toggleBookmark(chunk)}
+                          >
+                            {isBookmarked ? (
+                              <>
+                                <BookmarkCheck className="h-3 w-3 mr-1 text-amber-500" />{" "}
+                                Bookmarked
+                              </>
+                            ) : (
+                              <>
+                                <Bookmark className="h-3 w-3 mr-1" /> Bookmark
+                              </>
+                            )}
+                          </Button>
+                          {chunk.has_revisions && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 text-xs"
+                              onClick={() => setHistoryChunkId(chunk.id)}
+                            >
+                              <History className="h-3 w-3 mr-1" /> History
+                            </Button>
                           )}
-                        >
-                          {chunk.source_text}
-                        </p>
-                        <p className="whitespace-pre-wrap">
-                          <HighlightedText
-                            text={displayTranslated || "[Untranslated]"}
-                            glossary={glossary}
-                            enabled={prefs.highlightGlossary}
+                        </div>
+                      )}
+
+                      {/* Inline Edit Form */}
+                      {isEditing && (
+                        <div className="mt-3 p-3 rounded-md border border-current/20 bg-black/5 dark:bg-white/5 space-y-2 font-sans text-sm">
+                          <Textarea
+                            value={editText}
+                            onChange={(e) => setEditText(e.target.value)}
+                            rows={4}
+                            className="w-full text-sm bg-background text-foreground"
                           />
-                        </p>
-                      </div>
-                    )}
+                          <Input
+                            value={editComment}
+                            onChange={(e) => setEditComment(e.target.value)}
+                            placeholder="Revision note (optional)"
+                            className="h-8 text-xs bg-background text-foreground"
+                          />
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setEditingChunkId(null)}
+                            >
+                              <X className="h-3.5 w-3.5 mr-1" /> Cancel
+                            </Button>
+                            <Button
+                              size="sm"
+                              disabled={isRevising}
+                              onClick={() => handleSaveInlineEdit(chunk.id)}
+                            >
+                              {isRevising ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                              ) : (
+                                <Check className="h-3.5 w-3.5 mr-1" />
+                              )}
+                              Save
+                            </Button>
+                          </div>
+                        </div>
+                      )}
 
-                    {isEditMode && prefs.mode === "bilingual" && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <p
-                          className={cn(
-                            "whitespace-pre-wrap text-[0.92em]",
-                            themeStyle.muted,
-                          )}
-                        >
-                          {chunk.source_text}
-                        </p>
-                        <p className="whitespace-pre-wrap">
-                          {displayTranslated ? (
-                            <HighlightedText
-                              text={displayTranslated}
-                              glossary={glossary}
-                              enabled={prefs.highlightGlossary}
-                            />
-                          ) : (
-                            <span className="opacity-50 italic">
-                              [Untranslated]
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Floating/Inline Action Toolbar when clicked (Edit Mode only) */}
-                  {isEditMode && isSelected && !isEditing && !isRetrans && (
-                    <div className="mt-3 pt-2 border-t border-current/10 flex flex-wrap items-center gap-2 text-xs font-sans">
-                      <span className="font-mono opacity-60 mr-1">
-                        #{chunk.chunk_index + 1}
-                        {chunk.has_revisions &&
-                          ` • Rev ${chunk.latest_revision_number}`}
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="h-7 text-xs"
-                        onClick={() => {
-                          setEditingChunkId(chunk.id);
-                          setEditText(displayTranslated);
-                          setEditComment("");
-                        }}
-                      >
-                        <Edit3 className="h-3 w-3 mr-1" /> Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="h-7 text-xs"
-                        onClick={() => {
-                          setRetranslateChunkId(chunk.id);
-                          setRetranslateNote("");
-                        }}
-                      >
-                        <Sparkles className="h-3 w-3 mr-1" /> AI Retranslate
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="h-7 text-xs"
-                        onClick={() => toggleBookmark(chunk)}
-                      >
-                        {isBookmarked ? (
-                          <>
-                            <BookmarkCheck className="h-3 w-3 mr-1 text-amber-500" />{" "}
-                            Bookmarked
-                          </>
-                        ) : (
-                          <>
-                            <Bookmark className="h-3 w-3 mr-1" /> Bookmark
-                          </>
-                        )}
-                      </Button>
-                      {chunk.has_revisions && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 text-xs"
-                          onClick={() => setHistoryChunkId(chunk.id)}
-                        >
-                          <History className="h-3 w-3 mr-1" /> History
-                        </Button>
+                      {/* Inline AI Retranslate Form */}
+                      {isRetrans && (
+                        <div className="mt-3 p-3 rounded-md border border-amber-500/40 bg-amber-500/5 space-y-2 font-sans text-sm">
+                          <div className="text-xs font-mono font-bold uppercase flex items-center gap-1.5">
+                            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                            AI Retranslate Segment #{chunk.chunk_index + 1}
+                          </div>
+                          <Input
+                            value={retranslateNote}
+                            onChange={(e) => setRetranslateNote(e.target.value)}
+                            placeholder="Optional instruction (e.g., 'Buat dialog lebih santai')"
+                            className="h-8 text-xs bg-background text-foreground"
+                          />
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setRetranslateChunkId(null)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              size="sm"
+                              disabled={isRetranslating}
+                              onClick={() => handleRetranslate(chunk.id)}
+                            >
+                              {isRetranslating ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                              ) : (
+                                <Sparkles className="h-3.5 w-3.5 mr-1" />
+                              )}
+                              Retranslate
+                            </Button>
+                          </div>
+                        </div>
                       )}
                     </div>
-                  )}
+                  );
+                })}
+              </div>
+            )}
 
-                  {/* Inline Edit Form */}
-                  {isEditing && (
-                    <div className="mt-3 p-3 rounded-md border border-current/20 bg-black/5 dark:bg-white/5 space-y-2 font-sans text-sm">
-                      <Textarea
-                        value={editText}
-                        onChange={(e) => setEditText(e.target.value)}
-                        rows={4}
-                        className="w-full text-sm bg-background text-foreground"
-                      />
-                      <Input
-                        value={editComment}
-                        onChange={(e) => setEditComment(e.target.value)}
-                        placeholder="Revision note (optional)"
-                        className="h-8 text-xs bg-background text-foreground"
-                      />
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setEditingChunkId(null)}
-                        >
-                          <X className="h-3.5 w-3.5 mr-1" /> Cancel
-                        </Button>
-                        <Button
-                          size="sm"
-                          disabled={isRevising}
-                          onClick={() => handleSaveInlineEdit(chunk.id)}
-                        >
-                          {isRevising ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-                          ) : (
-                            <Check className="h-3.5 w-3.5 mr-1" />
-                          )}
-                          Save
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Inline AI Retranslate Form */}
-                  {isRetrans && (
-                    <div className="mt-3 p-3 rounded-md border border-amber-500/40 bg-amber-500/5 space-y-2 font-sans text-sm">
-                      <div className="text-xs font-mono font-bold uppercase flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                        AI Retranslate Segment #{chunk.chunk_index + 1}
-                      </div>
-                      <Input
-                        value={retranslateNote}
-                        onChange={(e) => setRetranslateNote(e.target.value)}
-                        placeholder="Optional instruction (e.g., 'Buat dialog lebih santai')"
-                        className="h-8 text-xs bg-background text-foreground"
-                      />
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setRetranslateChunkId(null)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          size="sm"
-                          disabled={isRetranslating}
-                          onClick={() => handleRetranslate(chunk.id)}
-                        >
-                          {isRetranslating ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-                          ) : (
-                            <Sparkles className="h-3.5 w-3.5 mr-1" />
-                          )}
-                          Retranslate
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+            {chapterImages.length > 0 && (
+              <div className="space-y-6 mt-6">
+                {chapterImages.map((img) => (
+                  <InlineChapterImage
+                    key={img.path}
+                    projectId={projectId}
+                    image={img}
+                    version={imageRenderVersion}
+                    onClick={() => setPromptImage(img)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         {/* Bottom Chapter Navigation */}
@@ -1347,9 +1447,12 @@ export function NovelReader({ projectId }: NovelReaderProps) {
               </div>
             )}
 
-            {/* Find & Replace Drawer */}
+            {/* Illustration Translator Drawer */}
             {drawer === "images" && (
-              <ImageTranslatorPanel projectId={projectId} />
+              <ImageTranslatorPanel
+                projectId={projectId}
+                initialPath={drawerImagePath}
+              />
             )}
 
             {/* Find & Replace Drawer */}
@@ -1544,6 +1647,81 @@ export function NovelReader({ projectId }: NovelReaderProps) {
           </div>
         </div>
       )}
+      {/* Click-on-Illustration Translate Confirmation Dialog */}
+      <CDialog
+        open={Boolean(promptImage)}
+        onClose={() => !isTranslatingInlineImage && setPromptImage(null)}
+        title="Translate Illustration?"
+        classNameTitle="font-mono text-sm font-bold uppercase tracking-tight"
+      >
+        {promptImage && (
+          <div className="space-y-4 text-xs">
+            <p className="text-muted-foreground">
+              {promptImage.has_translated
+                ? `Illustration "${promptImage.filename}" already has a translated version. Would you like to re-translate it or open the block editor?`
+                : `Would you like to detect and translate the text inside "${promptImage.filename}" using Vision AI?`}
+            </p>
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isTranslatingInlineImage}
+                onClick={() => setPromptImage(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isTranslatingInlineImage}
+                onClick={() => {
+                  setDrawerImagePath(promptImage.path);
+                  setPromptImage(null);
+                  setWorkspaceMode("edit");
+                  setDrawer("images");
+                }}
+              >
+                Open Block Editor
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isTranslatingInlineImage}
+                onClick={async () => {
+                  try {
+                    const res = await translateImage(promptImage.path);
+                    setImageRenderVersion((v) => v + 1);
+                    toast.success(
+                      res.blocks.length > 0
+                        ? `Translated ${res.blocks.filter((b) => !b.decorative).length} text block(s)`
+                        : "No readable text detected in this image",
+                    );
+                    setPromptImage(null);
+                  } catch (err: any) {
+                    toast.error(
+                      err?.response?.data?.detail ||
+                        "Illustration translation failed",
+                    );
+                  }
+                }}
+              >
+                {isTranslatingInlineImage ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                    Translating...
+                  </>
+                ) : promptImage.has_translated ? (
+                  "Re-translate"
+                ) : (
+                  "Translate Now"
+                )}
+              </Button>
+            </div>
+          </div>
+        )}
+      </CDialog>
     </div>
   );
 }

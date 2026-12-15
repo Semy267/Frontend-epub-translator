@@ -17,12 +17,24 @@ import { cn } from "@/lib/utils";
 
 interface ImageTranslatorPanelProps {
   projectId: string;
+  initialPath?: string | null;
 }
 
-export function ImageTranslatorPanel({ projectId }: ImageTranslatorPanelProps) {
+export function ImageTranslatorPanel({
+  projectId,
+  initialPath,
+}: ImageTranslatorPanelProps) {
   const { images, isLoading } = useListProjectImages(projectId);
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
+  const [selectedPath, setSelectedPath] = useState<string | null>(
+    initialPath || null,
+  );
   const [renderVersion, setRenderVersion] = useState(0);
+
+  useEffect(() => {
+    if (initialPath) {
+      setSelectedPath(initialPath);
+    }
+  }, [initialPath]);
 
   useEffect(() => {
     if (!selectedPath && images.length > 0) {

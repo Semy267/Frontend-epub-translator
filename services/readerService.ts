@@ -105,10 +105,10 @@ export const useRetranslateChunk = (projectId: string, chapterId: string) => {
   };
 };
 
-export const useListProjectImages = (projectId: string) => {
+export const useListProjectImages = (projectId: string, chapterId?: string) => {
   const { data, isLoading, refetch, error } = useQuery<IProjectImageItem[]>({
-    queryKey: ["projectImages", projectId],
-    queryFn: () => Apis.images.list(projectId),
+    queryKey: ["projectImages", projectId, chapterId || "all"],
+    queryFn: () => Apis.images.list(projectId, chapterId),
     enabled: !!projectId,
   });
   return { images: data || [], isLoading, refetch, error };
