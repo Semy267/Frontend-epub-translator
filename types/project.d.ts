@@ -15,6 +15,7 @@ declare interface IProject {
     | "CANCELLED";
   submit_kind: "REPLACE" | "APPEND_TEXT" | "APPEND_BLOCK";
   custom_instructions?: string | null;
+  story_context?: string | null;
   original_filename?: string | null;
   source_file_path?: string | null;
   output_file_path?: string | null;
@@ -175,6 +176,7 @@ declare interface ITranslationRun {
   use_glossary: boolean;
   use_previous_as_input: boolean;
   custom_instructions?: string | null;
+  story_context?: string | null;
   selected_chapter_ids?: string[] | null;
   input_tokens: number;
   output_tokens: number;

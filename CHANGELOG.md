@@ -2,6 +2,10 @@
 
 all notable changes to this project will be documented in this file.
 
+# [1.5.9] - 2026-12-15
+
+- (feat) - Added editable `[05] Story Bible & Character Context` field in Project Settings synced with backend auto-story analysis.
+
 # [1.5.8] - 2026-12-15
 
 - (feat) - Added `Translate Novel Illustrations` toggle to the project creation page (`/projects/new`).
