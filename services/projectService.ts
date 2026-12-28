@@ -1,21 +1,25 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
 import { Apis } from "./core";
-import { Http } from "@/configs/http/http-method";
+import { projectQueries, type ProjectListParams } from "./projectQueries";
 
-export const useGetProjects = (params?: {
-  limit?: number;
-  offset?: number;
-}) => {
+export const useGetProjects = (params?: ProjectListParams) => {
   const { data, isLoading, refetch, error } = useQuery<IProject[]>({
-    queryKey: ["projects", params],
+    queryKey: projectQueries.list(params),
     queryFn: () => Apis.projects.list(params),
   });
   return { projects: data || [], isLoading, refetch, error };
 };
 
-export const useGetProject = (id: string, options?: Record<string, any>) => {
+export const useGetProject = (
+  id: string,
+  options?: Pick<UseQueryOptions<IProject>, "refetchInterval">,
+) => {
   const { data, isLoading, refetch, error } = useQuery<IProject>({
-    queryKey: ["project", id],
+    queryKey: projectQueries.detail(id),
     queryFn: () => Apis.projects.get(id),
     enabled: !!id,
     ...options,
@@ -25,7 +29,7 @@ export const useGetProject = (id: string, options?: Record<string, any>) => {
 
 export const useGetChapters = (projectId: string) => {
   const { data, isLoading, refetch, error } = useQuery<IChapter[]>({
-    queryKey: ["chapters", projectId],
+    queryKey: projectQueries.chapters(projectId),
     queryFn: () => Apis.projects.listChapters(projectId),
     enabled: !!projectId,
   });
@@ -34,7 +38,7 @@ export const useGetChapters = (projectId: string) => {
 
 export const useGetChapterPreview = (projectId: string, chapterId: string) => {
   const { data, isLoading, refetch, error } = useQuery<IChapterPreview>({
-    queryKey: ["chapterPreview", projectId, chapterId],
+    queryKey: projectQueries.preview(projectId, chapterId),
     queryFn: () => Apis.projects.previewChapter(projectId, chapterId),
     enabled: !!projectId && !!chapterId,
   });
@@ -249,15 +253,6 @@ export const useRecompileProject = () => {
 
 export const getProjectDownloadUrl = (id: string) =>
   Apis.projects.getDownloadUrl(id);
-
-export const downloadProjectEpub = (
-  id: string,
-  originalFilename?: string | null,
-) =>
-  Http.download(
-    `/api/projects/${id}/download`,
-    `translated_${originalFilename || "book.epub"}`,
-  );
 
 export const useUploadProjectCover = () => {
   const mutation = useMutation({

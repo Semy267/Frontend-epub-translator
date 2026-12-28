@@ -1,14 +1,17 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
 import { Apis } from "./core";
+import { projectQueries } from "./projectQueries";
 
 export const useGetJobs = (
   projectId: string,
-  options?: {
-    refetchInterval?: number | false | ((query: any) => number | false);
-  },
+  options?: Pick<UseQueryOptions<ITranslationJob[]>, "refetchInterval">,
 ) => {
   const { data, isLoading, refetch, error } = useQuery<ITranslationJob[]>({
-    queryKey: ["jobs", projectId],
+    queryKey: projectQueries.jobs(projectId),
     queryFn: () => Apis.jobs.list(projectId),
     enabled: !!projectId,
     refetchInterval: options?.refetchInterval,

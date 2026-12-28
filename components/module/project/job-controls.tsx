@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useDownloadProjectEpub } from "@/services/downloadService";
 import {
   Play,
   Download,
@@ -15,10 +15,7 @@ import {
   useCancelJob,
   useRetryJob,
 } from "@/services/jobService";
-import {
-  useRecompileProject,
-  downloadProjectEpub,
-} from "@/services/projectService";
+import { useRecompileProject } from "@/services/projectService";
 import { toast } from "sonner";
 
 interface JobControlsProps {
@@ -32,6 +29,7 @@ export function JobControls({
   activeJob,
   onJobUpdate,
 }: JobControlsProps) {
+  const { downloadProjectEpub } = useDownloadProjectEpub();
   const { startTranslation, isLoading: isStarting } = useStartTranslation();
   const { cancelJob, isLoading: isCancelling } = useCancelJob();
   const { retryJob, isLoading: isRetrying } = useRetryJob();

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Apis } from "./core";
+import { projectQueries } from "./projectQueries";
 
 export const DEFAULT_READER_PREFS: IReaderPreferences = {
   mode: "translated",
@@ -20,9 +21,14 @@ export const DEFAULT_READER_STATE: IReaderState = {
   preferences: DEFAULT_READER_PREFS,
 };
 
+export const getReaderExportUrl = (
+  projectId: string,
+  format: "txt" | "md" | "html",
+) => Apis.reader.getExportUrl(projectId, format);
+
 export const useGetReaderState = (projectId: string) => {
   const { data, isLoading, refetch, error } = useQuery<IReaderState>({
-    queryKey: ["readerState", projectId],
+    queryKey: projectQueries.readerState(projectId),
     queryFn: () => Apis.reader.getState(projectId),
     enabled: !!projectId,
   });
@@ -37,10 +43,12 @@ export const useGetReaderState = (projectId: string) => {
 export const useUpdateReaderState = (projectId: string) => {
   const queryClient = useQueryClient();
   const mutation = useMutation({
+    scope: { id: `reader-state-${projectId}` },
+    meta: { disableGlobalLoading: true },
     mutationFn: (state: IReaderState) =>
       Apis.reader.updateState(projectId, state),
     onSuccess: (updated) => {
-      queryClient.setQueryData(["readerState", projectId], updated);
+      queryClient.setQueryData(projectQueries.readerState(projectId), updated);
     },
   });
 

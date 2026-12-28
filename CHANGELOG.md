@@ -2,6 +2,11 @@
 
 all notable changes to this project will be documented in this file.
 
+# [Unreleased]
+
+- (refactor) - Render initial workspace data on the server, migrate browser sessions to HTTP-only cookies, and organize API hooks and components by feature.
+- (fix) - Restore access to navigation and Reader actions on narrow screens.
+
 # [1.5.12] - 2026-12-16
 
 - (fix) - Distinguished HTTP `404` from backend connectivity errors on `/projects/[id]` so expired/missing projects show a clear not-found message instead of a backend outage banner.

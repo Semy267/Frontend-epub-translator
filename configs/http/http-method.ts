@@ -6,8 +6,11 @@ export class Http {
     return response?.data;
   }
 
-  static async getBlob(url: string) {
-    const response = await Base.get<Blob>(url, { responseType: "blob" });
+  static async getBlob(url: string, signal?: AbortSignal) {
+    const response = await Base.get<Blob>(url, {
+      responseType: "blob",
+      signal,
+    });
     return response?.data;
   }
 

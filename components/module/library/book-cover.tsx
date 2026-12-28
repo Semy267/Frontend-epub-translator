@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BookOpen } from "lucide-react";
-import { Apis } from "@/services/core";
+import { useProjectCoverUrl } from "@/services/mediaService";
 import { cn } from "@/lib/utils";
 
 const CLOTH_PALETTES = [
@@ -32,39 +32,9 @@ export function BookCover({
   refreshKey = 0,
   className,
 }: BookCoverProps) {
-  const [blobUrl, setBlobUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
   const hasCover = Boolean(project.has_cover || project.cover_image_path);
-
-  useEffect(() => {
-    if (!hasCover) {
-      setBlobUrl(null);
-      return;
-    }
-
-    let cancelled = false;
-    let createdUrl: string | null = null;
-    setFailed(false);
-
-    Apis.projects
-      .fetchCoverBlob(project.id)
-      .then((blob) => {
-        if (cancelled || !blob) return;
-        createdUrl = URL.createObjectURL(blob);
-        setBlobUrl(createdUrl);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-
-    return () => {
-      cancelled = true;
-      if (createdUrl) {
-        URL.revokeObjectURL(createdUrl);
-      }
-    };
-  }, [project.id, hasCover, refreshKey]);
+  const { url: blobUrl } = useProjectCoverUrl(project.id, hasCover, refreshKey);
+  const [invalidUrl, setInvalidUrl] = useState<string | null>(null);
 
   const title = project.epub_metadata?.title || project.name;
   const author = project.epub_metadata?.author || "Unknown Author";
@@ -83,12 +53,12 @@ export function BookCover({
         className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent z-10"
       />
 
-      {blobUrl && !failed ? (
+      {blobUrl && blobUrl !== invalidUrl ? (
         <img
           src={blobUrl}
           alt={title}
           className="h-full w-full object-cover"
-          onError={() => setFailed(true)}
+          onError={() => setInvalidUrl(blobUrl)}
         />
       ) : (
         <div

@@ -53,19 +53,22 @@ export function ThemeToggle() {
     }
   };
 
-  const isDark = (resolvedTheme || theme) === "dark";
-
   return (
     <button
       onClick={toggleTheme}
       aria-label="Toggle Theme"
       className="p-2 border-2 border-border bg-card hover:bg-secondary transition-colors cursor-pointer shadow-hard"
     >
-      {isDark ? (
-        <FiSun size={20} className="text-amber-500" />
-      ) : (
-        <FiMoon size={20} className="text-blue-500" />
-      )}
+      <FiSun
+        aria-hidden="true"
+        size={20}
+        className="hidden text-amber-500 dark:block"
+      />
+      <FiMoon
+        aria-hidden="true"
+        size={20}
+        className="text-blue-500 dark:hidden"
+      />
     </button>
   );
 }

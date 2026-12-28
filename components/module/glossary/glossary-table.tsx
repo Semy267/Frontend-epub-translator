@@ -1,10 +1,11 @@
 "use client";
 
+import { GlossaryAddForm } from "./glossary-add-form";
+
 import { useState } from "react";
 import { Plus, Trash2, Edit2, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   useAddGlossaryEntry,
   useUpdateGlossaryEntry,
@@ -112,7 +113,7 @@ export function GlossaryTable({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-extrabold text-lg uppercase tracking-tight text-foreground font-[family-name:var(--font-space-grotesk)]">
           Glossary Terms [{entries.length}]
         </h3>
@@ -127,55 +128,22 @@ export function GlossaryTable({
       </div>
 
       {adding && (
-        <div className="p-4 border-2 border-border bg-accent-yellow/20 space-y-3 shadow-hard">
-          <h4 className="font-mono text-xs font-bold uppercase text-foreground">
-            New Term Entry
-          </h4>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <Input
-              placeholder="Source Term (e.g. Master)"
-              value={sourceTerm}
-              onChange={(e) => setSourceTerm(e.target.value)}
-              className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
-            />
-            <Input
-              placeholder="Target Term (e.g. Tuan)"
-              value={targetTerm}
-              onChange={(e) => setTargetTerm(e.target.value)}
-              className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
-            />
-            <Input
-              placeholder="Description / Context (optional)"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="h-10 text-xs font-mono border-2 border-border rounded-none shadow-hard"
-            />
-          </div>
-          <div className="flex justify-end gap-2 font-mono">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setAdding(false)}
-              className="text-xs font-bold uppercase border-2 border-border"
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              variant="default"
-              onClick={handleAdd}
-              className="text-xs font-bold uppercase border-2 border-border shadow-hard"
-            >
-              Save Term
-            </Button>
-          </div>
-        </div>
+        <GlossaryAddForm
+          sourceTerm={sourceTerm}
+          setSourceTerm={setSourceTerm}
+          targetTerm={targetTerm}
+          setTargetTerm={setTargetTerm}
+          description={description}
+          setDescription={setDescription}
+          handleAdd={handleAdd}
+          onCancel={() => setAdding(false)}
+        />
       )}
 
       {/* Brutalist table */}
       <div className="border-2 border-border shadow-hard overflow-x-auto">
-        <table className="w-full text-xs font-mono text-left border-collapse">
-          <thead>
+        <table className="block w-full text-xs font-mono text-left border-collapse md:table">
+          <thead className="hidden md:table-header-group">
             <tr className="bg-foreground text-background font-mono text-xs font-bold uppercase tracking-wider divide-x divide-background/20">
               <th className="p-3 w-12 text-center">ACT</th>
               <th className="p-3">TERM (SOURCE)</th>
@@ -184,12 +152,12 @@ export function GlossaryTable({
               <th className="p-3 w-28 text-right">ACTION</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="block divide-y divide-border md:table-row-group">
             {entries.length === 0 ? (
-              <tr>
+              <tr className="block md:table-row">
                 <td
                   colSpan={5}
-                  className="p-8 text-center text-muted-foreground uppercase font-mono"
+                  className="block p-8 text-center text-muted-foreground uppercase font-mono md:table-cell"
                 >
                   No glossary terms added yet. Click "+ Add Term" above to
                   enforce specific terminology.
@@ -199,17 +167,26 @@ export function GlossaryTable({
               entries.map((entry, idx) => (
                 <tr
                   key={entry.id}
-                  className={`transition-colors divide-x divide-border ${
+                  className={`grid min-w-0 transition-colors divide-border md:table-row md:divide-x ${
                     idx % 2 === 1 ? "bg-secondary/30" : "bg-card"
                   } hover:bg-secondary/60`}
                 >
-                  <td className="p-3 text-center">
-                    <input
-                      type="checkbox"
-                      checked={entry.enabled}
-                      onChange={() => handleToggle(entry)}
-                      className="h-4 w-4 rounded-none border-2 border-border accent-primary cursor-pointer"
-                    />
+                  <td className="p-3 md:text-center">
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={entry.enabled}
+                        onChange={() => handleToggle(entry)}
+                        className="h-4 w-4 rounded-none border-2 border-border accent-primary cursor-pointer"
+                      />
+                      <span className="md:sr-only">
+                        Enabled
+                        <span className="sr-only">
+                          {" "}
+                          for {entry.source_term}
+                        </span>
+                      </span>
+                    </label>
                   </td>
 
                   {editingId === entry.id ? (
@@ -217,6 +194,7 @@ export function GlossaryTable({
                       <td className="p-2">
                         <Input
                           value={editSource}
+                          aria-label="Source term"
                           onChange={(e) => setEditSource(e.target.value)}
                           className="h-8 text-xs font-mono border-2 border-border rounded-none shadow-hard"
                         />
@@ -224,6 +202,7 @@ export function GlossaryTable({
                       <td className="p-2">
                         <Input
                           value={editTarget}
+                          aria-label="Target term"
                           onChange={(e) => setEditTarget(e.target.value)}
                           className="h-8 text-xs font-mono border-2 border-border rounded-none shadow-hard"
                         />
@@ -231,6 +210,7 @@ export function GlossaryTable({
                       <td className="p-2">
                         <Input
                           value={editDesc}
+                          aria-label="Term note"
                           onChange={(e) => setEditDesc(e.target.value)}
                           className="h-8 text-xs font-mono border-2 border-border rounded-none shadow-hard"
                         />
@@ -242,6 +222,7 @@ export function GlossaryTable({
                             variant="lime"
                             className="h-7 w-7 border-2 border-border shadow-hard"
                             onClick={() => saveEditing(entry.id)}
+                            aria-label="Save term"
                           >
                             <Check className="h-4 w-4" />
                           </Button>
@@ -250,6 +231,7 @@ export function GlossaryTable({
                             variant="outline"
                             className="h-7 w-7 border-2 border-border shadow-hard"
                             onClick={() => setEditingId(null)}
+                            aria-label="Cancel editing term"
                           >
                             <X className="h-4 w-4 text-muted-foreground" />
                           </Button>
@@ -258,13 +240,13 @@ export function GlossaryTable({
                     </>
                   ) : (
                     <>
-                      <td className="p-3 font-bold text-foreground">
+                      <td className="break-words px-3 py-1 font-bold text-foreground md:py-3">
                         {entry.source_term}
                       </td>
-                      <td className="p-3 text-primary font-bold">
+                      <td className="break-words px-3 py-1 text-primary font-bold md:py-3">
                         {entry.target_term}
                       </td>
-                      <td className="p-3 text-muted-foreground">
+                      <td className="break-words px-3 py-1 text-muted-foreground md:py-3">
                         {entry.description || "—"}
                       </td>
                       <td className="p-3 text-right">
@@ -275,6 +257,7 @@ export function GlossaryTable({
                             className="h-7 w-7 border-2 border-border shadow-hard"
                             onClick={() => startEditing(entry)}
                             title="Edit term"
+                            aria-label="Edit term"
                           >
                             <Edit2 className="h-3 w-3" />
                           </Button>
@@ -284,6 +267,7 @@ export function GlossaryTable({
                             className="h-7 w-7 border-2 border-border shadow-hard"
                             onClick={() => handleDelete(entry.id)}
                             title="Delete term"
+                            aria-label="Delete term"
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>

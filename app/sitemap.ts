@@ -1,16 +1,7 @@
 import { configs } from "@/lib/config";
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 
-const BASE = configs.DOMAIN;
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  if (!BASE) {
-    // throw new Error("\nENV DOMAIN is not defined\n");
-    console.log("error sitemap");
-  }
-  return [
-    {
-      url: `${BASE}`,
-      priority: 1,
-    },
-  ];
+export default function sitemap(): MetadataRoute.Sitemap {
+  const origin = configs.DOMAIN || process.env.NEXT_PUBLIC_APP_URL;
+  return origin ? [{ url: origin, priority: 1 }] : [];
 }

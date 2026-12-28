@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Book, ChevronRight, Download, Globe, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { downloadProjectEpub } from "@/services/projectService";
+import { useDownloadProjectEpub } from "@/services/downloadService";
 import { toast } from "sonner";
 
 interface ProjectCardProps {
@@ -11,6 +11,7 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project }: ProjectCardProps) {
+  const { downloadProjectEpub } = useDownloadProjectEpub();
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "COMPLETED":
@@ -113,12 +114,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
 
       {/* Bottom section: Date & CTAs */}
-      <div className="border-t-2 border-border p-3 flex items-center justify-between gap-2 bg-card">
+      <div className="border-t-2 border-border p-3 flex flex-wrap items-center justify-between gap-2 bg-card">
         <span className="font-mono text-[11px] text-muted-foreground">
-          {new Date(project.created_at).toLocaleDateString(undefined, {
+          {new Date(project.created_at).toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
             day: "numeric",
+            timeZone: "UTC",
           })}
         </span>
         <div className="flex items-center gap-2">

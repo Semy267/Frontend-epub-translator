@@ -1,133 +1,151 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { Apis } from "@/services/core";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-
-interface UserProfile {
-  id: string;
-  email: string;
-  full_name?: string;
-  role: string;
-  is_anonymous: boolean;
-}
+import {
+  endSession,
+  initializeSession,
+  loginSession,
+  startGuestSession,
+} from "@/services/sessionService";
+import type { UserProfile } from "@/types/session";
 
 interface AuthContextType {
   user: UserProfile | null;
-  token: string | null;
   role: "SUPERADMIN" | "GUEST" | null;
   isGuest: boolean;
   isSuperadmin: boolean;
   isLoading: boolean;
-  loginAsAdmin: (email: string, pass: string) => Promise<boolean>;
+  error: string | null;
+  retrySession: () => void;
+  loginAsAdmin: (email: string, password: string) => Promise<boolean>;
   continueAsGuest: () => Promise<boolean>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  const initAuth = async () => {
-    setIsLoading(true);
-    const savedToken = localStorage.getItem("token");
-    if (savedToken) {
-      setToken(savedToken);
-      try {
-        const profile = await Apis.auth.me();
-        if (profile) {
-          setUser(profile);
-          setIsLoading(false);
-          return;
-        }
-      } catch {
-        // Token expired or invalid, fallback to guest
-        localStorage.removeItem("token");
-      }
-    }
-
-    // Auto-initialize demo guest session for seamless portfolio showcase
-    try {
-      const res = await Apis.auth.guestLogin();
-      if (res?.access_token && res?.user) {
-        localStorage.setItem("token", res.access_token);
-        setToken(res.access_token);
-        setUser(res.user);
-      }
-    } catch {
-      // Offline / backend unavailable
-    } finally {
-      setIsLoading(false);
-    }
-  };
+export function AuthProvider({
+  children,
+  initialUser,
+}: {
+  children: React.ReactNode;
+  initialUser?: UserProfile;
+}) {
+  const [user, setUser] = useState<UserProfile | null>(initialUser ?? null);
+  const [isLoading, setIsLoading] = useState(!initialUser);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const router = useRouter();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
-    initAuth();
-  }, []);
-
-  const loginAsAdmin = async (
-    email: string,
-    pass: string,
-  ): Promise<boolean> => {
-    try {
-      const res = await Apis.auth.login({ email, password: pass });
-      if (res?.access_token && res?.user) {
-        localStorage.setItem("token", res.access_token);
-        setToken(res.access_token);
-        setUser(res.user);
-        toast.success("Berhasil masuk sebagai Superadmin!");
-        return true;
-      }
-      return false;
-    } catch (err: any) {
-      toast.error(err?.response?.data?.detail || "Email atau password salah.");
-      return false;
+    if (initialUser) {
+      localStorage.removeItem("token");
+      setUser(initialUser);
+      setIsLoading(false);
+      return;
     }
-  };
+    let active = true;
+    setIsLoading(true);
+    setError(null);
+    initializeSession()
+      .then((profile) => {
+        if (active) {
+          setUser(profile);
+          router.refresh();
+        }
+      })
+      .catch((cause: unknown) => {
+        if (active)
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Could not restore your session.",
+          );
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt, initialUser, router]);
 
-  const continueAsGuest = async (): Promise<boolean> => {
-    try {
-      const res = await Apis.auth.guestLogin();
-      if (res?.access_token && res?.user) {
-        localStorage.setItem("token", res.access_token);
-        setToken(res.access_token);
-        setUser(res.user);
-        toast.info("Mode Tamu (Guest Demo) aktif.");
+  const changeAccount = useCallback(
+    async (action: () => Promise<UserProfile>) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        await queryClient.cancelQueries();
+        const profile = await action();
+        queryClient.clear();
+        localStorage.removeItem("token");
+        setUser(profile);
+        router.refresh();
         return true;
+      } catch (cause) {
+        toast.error(
+          cause instanceof Error
+            ? cause.message
+            : "Could not update your session.",
+        );
+        return false;
+      } finally {
+        setIsLoading(false);
       }
-      return false;
-    } catch (err: any) {
-      toast.error(err?.response?.data?.detail || "Gagal membuat sesi tamu.");
-      return false;
-    }
-  };
+    },
+    [queryClient, router],
+  );
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    setToken(null);
-    setUser(null);
-    toast.info("Telah keluar. Mengalihkan ke mode demo...");
-    continueAsGuest();
+  const loginAsAdmin = (email: string, password: string) =>
+    changeAccount(() => loginSession(email, password));
+  const continueAsGuest = () =>
+    changeAccount(() => startGuestSession(user?.role === "SUPERADMIN"));
+
+  const logout = async () => {
+    await changeAccount(async () => {
+      await endSession();
+      setUser(null);
+      localStorage.removeItem("token");
+      queryClient.clear();
+      try {
+        return await startGuestSession();
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Could not start a guest session.",
+        );
+        router.refresh();
+        throw cause;
+      }
+    });
   };
 
   const isSuperadmin = Boolean(
-    user?.role === "SUPERADMIN" && !user?.is_anonymous,
+    user?.role === "SUPERADMIN" && !user.is_anonymous,
   );
-  const isGuest = !isSuperadmin;
-  const role: "SUPERADMIN" | "GUEST" = isSuperadmin ? "SUPERADMIN" : "GUEST";
+  const role = user ? (isSuperadmin ? "SUPERADMIN" : "GUEST") : null;
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        token,
         role,
-        isGuest,
+        isGuest: role === "GUEST",
         isSuperadmin,
         isLoading,
+        error,
+        retrySession: () => setAttempt((current) => current + 1),
         loginAsAdmin,
         continueAsGuest,
         logout,
@@ -140,8 +158,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 }

@@ -3,9 +3,7 @@ import localFont from "next/font/local";
 import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import Client from "@/shared/layout/client";
-import Navbar from "@/components/shared/navbar";
 import Query from "@/components/shared/layout/query";
-import { AuthProvider } from "@/components/shared/auth/auth-context";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -37,12 +35,7 @@ export default function RootLayout({
         className={`${spaceGrotesk.variable} ${geistMono.variable} font-[family-name:var(--font-space-grotesk)] antialiased`}
       >
         <Query>
-          <AuthProvider>
-            <Client>
-              <Navbar />
-              {children}
-            </Client>
-          </AuthProvider>
+          <Client>{children}</Client>
         </Query>
       </body>
     </html>

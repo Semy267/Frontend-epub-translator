@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
 
 export const useSemanticSearchTM = (
@@ -37,9 +37,19 @@ export const useImportTmx = () => {
 export const getTmExportUrl = (projectId: string, format = "tmx") =>
   Apis.tm.getExportUrl(projectId, format);
 
-export const semanticSearchTM = async (
-  projectId: string,
-  query: string,
-  limit = 5,
-  minSimilarity = 0.7,
-) => Apis.tm.semanticSearch(projectId, query, limit, minSimilarity);
+export function useSearchTranslationMemory(projectId: string) {
+  const mutation = useMutation({
+    mutationFn: ({
+      query,
+      minSimilarity,
+    }: {
+      query: string;
+      minSimilarity: number;
+    }) => Apis.tm.semanticSearch(projectId, query, 5, minSimilarity),
+    meta: { silent: true },
+  });
+  return {
+    searchTranslationMemory: mutation.mutateAsync,
+    isSearching: mutation.isPending,
+  };
+}

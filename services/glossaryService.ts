@@ -1,5 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
+import { projectQueries } from "./projectQueries";
 
 export interface IGlossaryImportResult {
   imported: number;
@@ -10,7 +11,7 @@ export interface IGlossaryImportResult {
 
 export const useGetGlossary = (projectId: string) => {
   const { data, isLoading, refetch, error } = useQuery<IGlossaryEntry[]>({
-    queryKey: ["glossary", projectId],
+    queryKey: projectQueries.glossary(projectId),
     queryFn: () => Apis.glossary.list(projectId),
     enabled: !!projectId,
   });

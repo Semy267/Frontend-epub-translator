@@ -1,9 +1,10 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Apis } from "./core";
+import { projectQueries } from "./projectQueries";
 
 export const useGetChapterChunks = (projectId: string, chapterId: string) => {
   const { data, isLoading, refetch, error } = useQuery<IChunkDetail[]>({
-    queryKey: ["chapterChunks", projectId, chapterId],
+    queryKey: projectQueries.chunks(projectId, chapterId),
     queryFn: () => Apis.revisions.listChunks(projectId, chapterId),
     enabled: !!projectId && !!chapterId,
   });

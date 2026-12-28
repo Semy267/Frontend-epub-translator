@@ -8,13 +8,16 @@ import {
   Search,
   Loader2,
   Sparkles,
-  FileCode,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CDialog from "@/components/shared/custome/c-dialog";
-import { useImportTmx, semanticSearchTM } from "@/services/tmService";
-import { Http } from "@/configs/http/http-method";
+import {
+  getTmExportUrl,
+  useImportTmx,
+  useSearchTranslationMemory,
+} from "@/services/tmService";
+import { useDownloadFile } from "@/services/downloadService";
 import { toast } from "sonner";
 
 interface TMDialogProps {
@@ -28,41 +31,38 @@ export function TMDialog({ projectId }: TMDialogProps) {
   // Semantic search state
   const [query, setQuery] = useState("");
   const [minSimilarity, setMinSimilarity] = useState(0.7);
-  const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<ISemanticTMResult[]>([]);
 
   const { importTmx, isLoading: isImporting } = useImportTmx();
+  const { searchTranslationMemory, isSearching: searching } =
+    useSearchTranslationMemory(projectId);
+  const { downloadFile } = useDownloadFile();
 
   const handleSearch = async () => {
     if (!query.trim()) {
       toast.error("Please enter a search phrase");
       return;
     }
-    setSearching(true);
     try {
-      const results = await semanticSearchTM(
-        projectId,
-        query.trim(),
-        5,
+      const results = await searchTranslationMemory({
+        query: query.trim(),
         minSimilarity,
-      );
+      });
       setSearchResults(results);
       if (results.length === 0) {
         toast.info("No semantic matches found above the threshold.");
       }
     } catch {
       toast.error("Semantic search failed");
-    } finally {
-      setSearching(false);
     }
   };
 
   const handleExportTmx = async () => {
     try {
-      await Http.download(
-        `/api/projects/${projectId}/tm/export?format=tmx`,
-        `project_${projectId}.tmx`,
-      );
+      await downloadFile({
+        url: getTmExportUrl(projectId),
+        filename: `project_${projectId}.tmx`,
+      });
     } catch {
       toast.error("Failed to export TMX");
     }

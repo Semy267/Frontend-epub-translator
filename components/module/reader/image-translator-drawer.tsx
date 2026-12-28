@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ImageIcon, Loader2, Sparkles, Check, RefreshCw } from "lucide-react";
+import { ImageIcon, Loader2, Sparkles, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,8 +11,7 @@ import {
   useTranslateImage,
   useComposeImage,
 } from "@/services/readerService";
-import { Apis } from "@/services/core";
-import { Http } from "@/configs/http/http-method";
+import { useProjectImageUrl } from "@/services/mediaService";
 import { cn } from "@/lib/utils";
 
 interface ImageTranslatorPanelProps {
@@ -53,7 +52,6 @@ export function ImageTranslatorPanel({
   const [viewVariant, setViewVariant] = useState<"translated" | "original">(
     "translated",
   );
-  const [imgBlobUrl, setImgBlobUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (meta?.blocks) {
@@ -100,30 +98,12 @@ export function ImageTranslatorPanel({
   const variant =
     hasTranslated && viewVariant === "translated" ? "translated" : "original";
 
-  useEffect(() => {
-    if (!selectedPath) {
-      setImgBlobUrl(null);
-      return;
-    }
-    let cancelled = false;
-    let createdUrl: string | null = null;
-    const relUrl = `/api/projects/${projectId}/images/file?path=${encodeURIComponent(selectedPath)}&variant=${variant}&v=${renderVersion}`;
-
-    Http.getBlob(relUrl)
-      .then((blob) => {
-        if (cancelled || !blob) return;
-        createdUrl = URL.createObjectURL(blob);
-        setImgBlobUrl(createdUrl);
-      })
-      .catch(() => {
-        if (!cancelled) setImgBlobUrl(null);
-      });
-
-    return () => {
-      cancelled = true;
-      if (createdUrl) URL.revokeObjectURL(createdUrl);
-    };
-  }, [projectId, selectedPath, variant, renderVersion]);
+  const { url: imgBlobUrl } = useProjectImageUrl(
+    projectId,
+    selectedPath,
+    variant,
+    renderVersion,
+  );
 
   if (isLoading) {
     return (
