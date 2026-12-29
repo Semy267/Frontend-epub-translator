@@ -6,6 +6,7 @@ all notable changes to this project will be documented in this file.
 
 - (refactor) - Render initial workspace data on the server, migrate browser sessions to HTTP-only cookies, and organize API hooks and components by feature.
 - (fix) - Restore access to navigation and Reader actions on narrow screens.
+- (fix) - Upload EPUB, PDF, and cover files directly to the backend API using short-lived session upload credentials to bypass Vercel's 4.5 MB serverless proxy limit (`413`).
 
 # [1.5.12] - 2026-12-16
 

@@ -76,6 +76,17 @@ export async function POST(request: NextRequest) {
       return backendUnavailable();
     }
 
+    if (body?.action === "upload-token") {
+      const token = await getSessionToken();
+      if (!token) return json({ detail: "No active session." }, 401);
+      const apiBase = (
+        process.env.NEXT_PUBLIC_API_BASE ||
+        process.env.API_BASE_URL ||
+        ""
+      ).replace(/\/+$/, "");
+      return json({ token, apiBase });
+    }
+
     if (
       body?.action !== "login" &&
       body?.action !== "guest" &&

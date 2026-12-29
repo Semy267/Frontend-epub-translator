@@ -39,6 +39,12 @@ export function endSession() {
   return sessionRequest("DELETE");
 }
 
+export function getUploadCredentials() {
+  return sessionRequest<{ token: string; apiBase: string }>("POST", {
+    action: "upload-token",
+  });
+}
+
 let restoring: Promise<UserProfile> | undefined;
 
 async function restoreSession() {

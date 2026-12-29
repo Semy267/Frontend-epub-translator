@@ -1,4 +1,31 @@
 import { Http } from "@/configs/http/http-method";
+import { Base } from "@/configs/http/interceptor";
+import { getUploadCredentials } from "@/services/sessionService";
+
+async function uploadFileDirect<T>(apiPath: string, file: File): Promise<T> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  let credentials: { token: string; apiBase: string } | null = null;
+  try {
+    credentials = await getUploadCredentials();
+  } catch {
+    credentials = null;
+  }
+
+  if (credentials?.apiBase && credentials?.token) {
+    const response = await Base.post<T>(
+      `${credentials.apiBase}${apiPath}`,
+      formData,
+      {
+        headers: { Authorization: `Bearer ${credentials.token}` },
+      },
+    );
+    return response.data;
+  }
+
+  return Http.postForm<T>(apiPath, formData);
+}
 
 export const projectsApi = {
   create: (data: {
@@ -21,11 +48,8 @@ export const projectsApi = {
 
   delete: (id: string) => Http.delete(`/api/projects/${id}`),
 
-  uploadEpub: (id: string, file: File) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    return Http.postForm<IProject>(`/api/projects/${id}/upload`, formData);
-  },
+  uploadEpub: (id: string, file: File) =>
+    uploadFileDirect<IProject>(`/api/projects/${id}/upload`, file),
 
   listChapters: (id: string) =>
     Http.get<IChapter[]>(`/api/projects/${id}/chapters`),
@@ -65,7 +89,7 @@ export const projectsApi = {
   getDownloadUrl: (id: string) => `/api/backend/projects/${id}/download`,
 
   uploadCover: (id: string, file: File) =>
-    Http.postForm<IProject>(`/api/projects/${id}/cover`, { file }),
+    uploadFileDirect<IProject>(`/api/projects/${id}/cover`, file),
 
   extractCover: (id: string) =>
     Http.post<IProject>(`/api/projects/${id}/cover/extract`, {}),
